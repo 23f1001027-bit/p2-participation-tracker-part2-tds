@@ -28,6 +28,7 @@
     </a>
     <nav class="nav" aria-label="Sections">
       <a href="#count-sec">Count</a>
+      <a href="#you">Sign in</a>
       <a href="#checkpoint-box">Checkpoint</a>
       <a href="#pace-box">Pace</a>
       <a href="#chart-box">Activity</a>
@@ -48,14 +49,15 @@
   <main>
     <!-- ======== Hero ======== -->
     <section class="hero">
-      <div class="hero-text">
-        <p class="label">TDS Project&nbsp;2 · Participation Guess&nbsp;2</p>
-        <h1><span>Participation</span> <span>Guess</span></h1>
+      <div class="hero-text" id="count-sec">
+        <h1 class="sr-only">Participation Guess Part 2 Tracker</h1>
+        <p class="label label-row hero-label"><span><span id="count-title">Live count</span> · Participation Guess&nbsp;2</span><span class="live" id="live-badge"><i></i>Live</span></p>
+        <p class="count-line"><span class="count" id="count" aria-live="polite">–</span>
+          <span class="count-label"><span id="count-noun">students have</span> signed in here after answering Participation Guess&nbsp;2</span></p>
         <svg class="squiggle hero-squiggle" aria-hidden="true"><use href="#squiggle"/></svg>
-        <p class="hero-sub">The <em>Part&nbsp;2</em> tracker.</p>
-        <p class="hero-lede">A live, student-kept count of everyone who has answered the question. Answer in the bot, then sign in here to be counted.</p>
+        <p class="stamp" id="updated">&nbsp;</p>
         <div class="hero-cta">
-          <a class="pill pill-yellow" href="#count-sec">See the live count <span aria-hidden="true">↓</span></a>
+          <a class="pill pill-yellow cta-signin" href="#you">Answered? Get counted <span aria-hidden="true">↓</span></a>
           <a class="pill pill-line" href="https://t.me/tdsiitmbot" target="_blank" rel="noopener">Answer in the bot <span aria-hidden="true">→</span></a>
         </div>
         <ul class="hero-dates">
@@ -74,9 +76,9 @@
           <g class="badge-spin"><text><textPath href="#badge-ring">COUNT ✸ GUESS ✸ REPEAT ✸ </textPath></text></g>
           <use href="#star" x="44" y="44" width="32" height="32" class="badge-star"/>
         </svg>
-        <div class="pat-wrap">
-          <div class="pat-tip" id="pat-tip" role="status" aria-live="polite">Thanks for giving Carlos a head pat, he really likes them!</div>
-          <button class="pat-carlos" id="pat-carlos" type="button" aria-label="Give Carlos the site doggo a head pat" aria-describedby="pat-tip">
+        <div class="treat-wrap">
+          <div class="treat-tip" id="treat-tip" role="status" aria-live="polite">Got a bone for Carlos? Tap to give him one!</div>
+          <button class="treat-carlos" id="treat-carlos" type="button" aria-label="Give Carlos the site doggo a bone" aria-describedby="treat-tip">
             <svg class="carlos carlos-mini" viewBox="0 0 250 150" aria-hidden="true" focusable="false">
             <defs>
               <filter id="hs-dog2" x="-20%" y="-20%" width="150%" height="150%">
@@ -86,7 +88,7 @@
                 <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
               </filter>
             </defs>
-            <!-- hearts that float up when patted -->
+            <!-- hearts that float up when he gets a bone -->
             <g class="hearts" fill="#e5432a" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
               <path class="h1" d="M180 16 c-4 -8 -16 -6 -14 4 c1 6 14 14 14 14 c0 0 13 -8 14 -14 c2 -10 -10 -12 -14 -4z"/>
               <path class="h2" d="M214 30 c-3 -6 -12 -4 -10 3 c1 4 10 10 10 10 c0 0 9 -6 10 -10 c2 -7 -7 -9 -10 -3z"/>
@@ -125,33 +127,34 @@
                 <path d="M190 30 q6 -4 12 0" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
                 <circle class="blush" cx="206" cy="52" r="4" fill="#e5432a" opacity=".5"/>
                 <path class="dog-ear" d="M180 32 q-16 2 -16 22 q0 14 10 16 q10 -2 12 -16 q2 -14 -6 -22z" fill="#7c3f1c" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+                <!-- the bone: flies in and lands in his mouth -->
+                <g class="bone" transform="translate(224 63) rotate(-8)">
+                  <g class="bone-in">
+                    <g fill="var(--ink)"><rect x="-14" y="-5.5" width="28" height="11" rx="5"/><circle cx="-15" cy="-5" r="7"/><circle cx="-15" cy="5" r="7"/><circle cx="15" cy="-5" r="7"/><circle cx="15" cy="5" r="7"/></g>
+                    <g fill="#fff6ea"><rect x="-14" y="-3" width="28" height="6" rx="3"/><circle cx="-15" cy="-5" r="4.6"/><circle cx="-15" cy="5" r="4.6"/><circle cx="15" cy="-5" r="4.6"/><circle cx="15" cy="5" r="4.6"/></g>
+                    <path d="M-8 -1 h14" stroke="#e8dcc4" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                </g>
+                <g class="crumbs" fill="#fff6ea" stroke="var(--ink)" stroke-width="1.5">
+                  <circle class="c1" cx="222" cy="74" r="2.5"/><circle class="c2" cx="230" cy="72" r="2"/><circle class="c3" cx="214" cy="72" r="2"/>
+                </g>
               </g>
             </g>
           </svg>
           </button>
-          <p class="pat-hint" aria-hidden="true">Carlos, site doggo. Pats welcome.</p>
+          <p class="treat-hint" aria-hidden="true">Carlos, site doggo. Bones welcome.</p>
         </div>
       </div>
     </section>
 
     <div class="wrap">
-      <!-- ======== The question ======== -->
-      <section class="sec question">
-        <p class="label">The question</p>
-        <blockquote class="q-text">How many students with <strong>@ds.study.iitm.ac.in</strong> emails will answer <em>this</em> question by the end of Sunday, 13&nbsp;December&nbsp;2026 (India time)?</blockquote>
-        <p class="q-note">At the end of Saturday 12 December, the course will announce how many have answered so far, and you can change your guess. Up to <strong>0.25 marks</strong> for your last guess before that checkpoint, and up to <strong>0.75</strong> for your final guess.</p>
-      </section>
 
-      <!-- ======== Live count ======== -->
-      <section class="sec counter" id="count-sec">
-        <p class="label label-row"><span id="count-title">Live count</span><span class="live" id="live-badge"><i></i>Live</span></p>
-        <p class="count-line"><span class="count" id="count" aria-live="polite">–</span>
-          <span class="count-label"><span id="count-noun">students have</span> signed in here after answering Participation Guess&nbsp;2</span></p>
-        <p class="stamp" id="updated">&nbsp;</p>
+
+      <div class="note-top">
         <aside class="warning" role="note">
           <p><strong>This count is only an estimate, not the official total.</strong> It only includes students who chose to sign in here. Last time, that was about half of the players. Use it as a reference point: the real number could be higher or lower, so the final guess is your call.</p>
         </aside>
-      </section>
+      </div>
 
       <section class="official" id="official-box" hidden aria-labelledby="official-num">
         <p class="label">Official answer · Released</p>
@@ -159,6 +162,7 @@
           <span class="official-label">students answered Participation Guess&nbsp;2. This is the official number.</span></p>
       </section>
 
+      <div id="you">
       <!-- After tracking stops -->
       <section class="sec stopped" id="view-stopped" hidden>
         <p class="label">Tracking has stopped · 11:59:59 p.m. IST, Sun 13 Dec</p>
@@ -200,6 +204,14 @@
             </div>
           </div>
         </div>
+      </section>
+      </div>
+
+      <!-- ======== The question ======== -->
+      <section class="sec question">
+        <p class="label">The question</p>
+        <blockquote class="q-text">How many students with <strong>@ds.study.iitm.ac.in</strong> emails will answer <em>this</em> question by the end of Sunday, 13&nbsp;December&nbsp;2026 (India time)?</blockquote>
+        <p class="q-note">At the end of Saturday 12 December, the course will announce how many have answered so far, and you can change your guess. Up to <strong>0.25 marks</strong> for your last guess before that checkpoint, and up to <strong>0.75</strong> for your final guess.</p>
       </section>
 
       <!-- ======== Checkpoint ======== -->
@@ -284,22 +296,6 @@
       </div>
     </section>
 
-    <!-- ======== Kind reminder (red band) ======== -->
-    <section class="band band-red reminder">
-      <div class="band-inner">
-        <div class="band-head">
-          <p class="label">Kind reminder</p>
-          <h2 class="title">Three things <em>to keep in mind</em></h2>
-          <svg class="squiggle" aria-hidden="true"><use href="#squiggle"/></svg>
-        </div>
-        <ol class="lessons">
-          <li><strong>Ask who is missing.</strong> A tracker only counts people who choose to sign in. Last time that was about half.</li>
-          <li><strong>Predict the deadline, not now.</strong> The count keeps rising until midnight. Last time, 216 students answered for the first time on the final day.</li>
-          <li><strong>Make your own guess.</strong> Copied guesses make the same mistake together. Different guesses cancel out each other&rsquo;s errors.</li>
-        </ol>
-        <p class="band-src">From the course&rsquo;s write-up of Part&nbsp;1: <a href="https://files.s-anand.net/pages/tds-2026-09-p2-participation-forecast/" target="_blank" rel="noopener">606: The Participation Guess, explained</a>.</p>
-      </div>
-    </section>
 
     <!-- ======== Share (yellow band) ======== -->
     <section class="band band-yellow share" id="share">

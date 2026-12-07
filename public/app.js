@@ -585,18 +585,23 @@ document.querySelector('.doggo-stage').addEventListener('click', () => {
   const el = $('doggo'); el.classList.remove('play'); void el.offsetWidth; el.classList.add('play');
 });
 
-// ---------- Head pats for Carlos (hover on desktop, tap on phones) ----------
+// ---------- Give Carlos a bone (hover makes him hopeful; tap or click feeds him) ----------
 (function () {
-  const btn = $('pat-carlos');
-  const wrap = btn.closest('.pat-wrap');
-  let t = null;
-  function pat() {
-    wrap.classList.remove('patted'); void wrap.offsetWidth; wrap.classList.add('patted');
-    clearTimeout(t);
-    t = setTimeout(() => wrap.classList.remove('patted'), 2600);
+  const btn = $('treat-carlos');
+  const wrap = btn.closest('.treat-wrap');
+  const tip = $('treat-tip');
+  const ASK = 'Got a bone for Carlos? Tap to give him one!';
+  const THANKS = ['Crunch crunch! Carlos loves his bone. Thank you!', 'Another bone?! Best. Day. Ever.', 'Carlos is a very happy doggo right now.'];
+  let n = 0, t = null, t2 = null;
+  function feed() {
+    tip.textContent = THANKS[Math.min(n, THANKS.length - 1)];
+    n += 1;
+    wrap.classList.remove('fed'); void wrap.offsetWidth; wrap.classList.add('fed');
+    clearTimeout(t); clearTimeout(t2);
+    t = setTimeout(() => wrap.classList.remove('fed'), 3600);
+    t2 = setTimeout(() => { tip.textContent = ASK; }, 4000); // after the bubble has faded
   }
-  btn.addEventListener('click', pat);
-  btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pat(); });
+  btn.addEventListener('click', feed);
 })();
 
 

@@ -12,10 +12,10 @@ Students answer in the Telegram bot, then sign in here with their `@ds.study.iit
 
 - **Part 1 pace panel.** Uses the course's published Part 1 data (when each of the 606 players first answered) to show, live, what share of Part 1's players had answered with the same time left as now, and, once `CHECKPOINT_COUNT` is set, what Part 1's pace would make of the official Saturday count. Students can't influence it: it uses no sign-ins or student input, the data ships with the code (`data/part1-pace.json`), is validated at startup and served from memory at `/api/pace`, and the page uses the server's clock, not the device's.
 - **Saturday checkpoint card.** The course announces the real count at the end of Saturday 12 December. Once you set `CHECKPOINT_COUNT`, the card shows that number next to what this tracker had counted at the same moment, and the share of players it caught. It doesn't turn that into a single "estimate", so students still make their own guesses (copied guesses don't cancel out).
-- **Lessons from Part I.** A "Kind reminder" box and a row of medallions with the numbers from the course's write-up (606 answered, 401 median guess, ~47% tracked, and so on).
+- **Lessons from Part 1.** A band with the key numbers from the course's write-up (606 answered, 401 median guess, ~47% tracked, and so on).
 - **Official answer by setting.** Set `OFFICIAL_ANSWER` and a yellow box appears under the count, with no code change.
 - **Tracking runs until the question closes**, 11:59:59 p.m. IST on Sunday 13 December.
-- **New look:** a bold, minimal poster style (cream, ink, sun yellow and poster red). Carlos the site doggo is back in the hero, and you can pat him.
+- **New look:** a bold, minimal poster style (cream, ink, sun yellow and poster red). The live count is the first thing on screen. Carlos the site doggo is back next to it: tap him to give him a bone.
 - **Live activity chart** of sign-ins per 6-hour block. It refreshes every minute.
 - **Its own database** in its own Render workspace. Part 1 is untouched.
 
