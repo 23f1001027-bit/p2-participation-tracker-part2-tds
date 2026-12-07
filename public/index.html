@@ -156,6 +156,26 @@
         </aside>
       </div>
 
+      <!-- ======== Forecast (only after the checkpoint, once the official count is set) ======== -->
+      <section class="forecast" id="forecast-box" hidden aria-labelledby="fc-title">
+        <p class="label label-row"><span id="fc-label">Forecast</span><span class="live" id="fc-live"><i></i>Updates every minute</span></p>
+        <h2 class="title" id="fc-title">Where it could <em>end up</em></h2>
+        <p class="fc-range"><span class="fc-lo" id="fc-low">–</span><span class="fc-dash" aria-hidden="true">–</span><span class="fc-hi" id="fc-high">–</span></p>
+        <p class="fc-sub" id="fc-sub"></p>
+        <div class="fc-bar" aria-hidden="true"><div class="fc-band" id="fc-band"></div><div class="fc-mid" id="fc-mid"></div></div>
+        <ol class="fc-steps" id="fc-steps"></ol>
+        <p class="fc-result" id="fc-result" hidden></p>
+        <aside class="pace-note fc-note" role="note">
+          <p class="pace-note-title">A forecast, not the answer</p>
+          <ul>
+            <li><strong>It rests on two assumptions:</strong> the share of players who sign in here stays about the same (in Part&nbsp;1 it stayed at 55&ndash;59% all through the last day), and Part&nbsp;2 finishes at roughly Part&nbsp;1&rsquo;s pace. The range allows for Part&nbsp;2 being up to 35% more, or less, last-minute than Part&nbsp;1.</li>
+            <li><strong>Tested on Part&nbsp;1:</strong> replayed through Part&nbsp;1&rsquo;s last day, its range held the real answer (606) at every check. That&rsquo;s one game, though, and the &ldquo;time left&rdquo; step comes from that same game.</li>
+            <li><strong>Sign-ins can nudge it.</strong> Each student counts once and the official number anchors it, but people signing in without answering would push it up.</li>
+            <li><strong>Please still make your own guess.</strong> If everyone copies one number, everyone makes the same mistake.</li>
+          </ul>
+        </aside>
+      </section>
+
       <section class="official" id="official-box" hidden aria-labelledby="official-num">
         <p class="label">Official answer · Released</p>
         <p class="official-line"><span class="official-num" id="official-num">–</span>

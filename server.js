@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const { OAuth2Client } = require('google-auth-library');
+const { forecast } = require('./forecast');
 
 // ---------- Config ----------
 const PORT = process.env.PORT || 3000;
@@ -239,6 +240,25 @@ async function checkpointInfo() {
   return { ...checkpointCache, official: CHECKPOINT_COUNT };
 }
 
+// ---------- Forecast ----------
+// Shown only after the checkpoint, once the owner has set CHECKPOINT_COUNT (the official number).
+// Computed here on the server from the official number, this tracker's own counts and the Part 1
+// pace, so every visitor sees the same thing. FORECAST_ENABLED=false hides it. See forecast.js.
+const FORECAST_ENABLED = process.env.FORECAST_ENABLED !== 'false';
+function forecastInfo(count, cp) {
+  if (!FORECAST_ENABLED || !PACE || !cp || !cp.passed || !CHECKPOINT_COUNT) return null;
+  const now = Math.min(Date.now(), CLOSE_AT);
+  const f = forecast({
+    pace: PACE,
+    official: CHECKPOINT_COUNT,
+    trackerAtCp: cp.tracked,
+    trackerNow: count,
+    hoursLeft: (CLOSE_AT - now) / 3600000,
+    hoursLeftAtCp: (CLOSE_AT - (new Date(CHECKPOINT).getTime() + 1000)) / 3600000,
+  });
+  return f && { ...f, official: CHECKPOINT_COUNT, trackerAtCp: cp.tracked, trackerNow: count, final: Date.now() >= CLOSE_AT };
+}
+
 // ---------- Sessions (stateless, HMAC-signed cookie) ----------
 function sign(payload) {
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
@@ -375,9 +395,10 @@ app.get('/api/me', async (req, res, next) => {
 app.get('/api/count', async (req, res, next) => {
   try {
     const { count, lastUpdate, lastSignIn } = await cachedStats();
+    const cp = await checkpointInfo();
     res.set('Cache-Control', 'no-store');
     res.json({ count, lastUpdate, lastSignIn, now: Date.now(), deadlinePassed: deadlinePassed(),
-      checkpoint: await checkpointInfo(), officialAnswer: OFFICIAL_ANSWER });
+      checkpoint: cp, forecast: forecastInfo(count, cp), officialAnswer: OFFICIAL_ANSWER });
   } catch (e) { next(e); }
 });
 
