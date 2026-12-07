@@ -143,27 +143,10 @@ function renderOfficial(answer) {
   $('official-box').hidden = false;
 }
 
-// ---------- Unique visitors ----------
-function renderViews(views, count, stopped) {
-  if (typeof views !== 'number') return;
-  $('visitors').hidden = false;
-  $('views-num').textContent = views.toLocaleString('en-IN');
-  $('views-noun').textContent = views === 1 ? (stopped ? 'person had' : 'person has') : (stopped ? 'people had' : 'people have');
-  // Signed-in students are almost always visitors too, so this share is meaningful once there are a few.
-  $('views-share').textContent = views >= 10 && count <= views
-    ? ` · ${Math.round((count / views) * 100)}% of them signed in` : '';
-}
-
-// Count this browser once (the server ignores repeats). Bots that don't run JavaScript never call it.
-async function countView() {
-  try { await api('/api/view', { method: 'POST', body: '{}' }); } catch (e) { /* not important */ }
-}
-
 async function refreshCount() {
   try {
-    const { count, lastSignIn, views, deadlinePassed, checkpoint, officialAnswer } = await api('/api/count');
+    const { count, lastSignIn, deadlinePassed, checkpoint, officialAnswer } = await api('/api/count');
     animateCount(count);
-    renderViews(views, count, deadlinePassed || trackingStopped());
     const stopped = deadlinePassed || trackingStopped();
     $('updated').textContent = stampText(lastSignIn, stopped);
     renderCheckpoint(checkpoint, count, stopped);
@@ -248,7 +231,6 @@ async function loadMe(forceStopped) {
 async function boot() {
   config = await api('/api/config');
   $('domain-label').textContent = '@' + config.domain;
-  await countView();
   loadChart();
   await Promise.all([loadMe(), refreshCount()]);
 }
@@ -307,13 +289,7 @@ const fmtFull = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'shor
 const IST_OFFSET = 330 * 60000;
 const DAY = 86400000;
 let chartData = null;
-// Which series the chart shows: 'n' = sign-ins, 'v' = new unique visitors
-let chartKey = 'n';
-let chartAnimate = true; // bars grow in on first draw and when the series changes
-const SERIES = {
-  n: { one: 'sign-in', many: 'sign-ins', col: 'Sign-ins', what: 'students signed in' },
-  v: { one: 'new visitor', many: 'new visitors', col: 'New visitors', what: 'new unique visitors opened the page' },
-};
+let chartAnimate = true; // bars grow in on the first draw
 
 function niceMax(v) {
   if (v <= 4) return 4;
@@ -341,7 +317,7 @@ function blockRange(t) {
   const step = chartData.bucketMinutes * 60000;
   return `${fmtDay.format(t).replace(/,/g, '')}, ${hourLabel(t)} – ${hourLabel(t + step)}`;
 }
-function signIns(n) { const u = SERIES[chartKey]; return n.toLocaleString('en-IN') + ' ' + (n === 1 ? u.one : u.many); }
+function signIns(n) { return n.toLocaleString('en-IN') + (n === 1 ? ' sign-in' : ' sign-ins'); }
 
 // Time-of-day groups (IST) for the "when do people have time" breakdown
 const TOD = [
@@ -364,7 +340,7 @@ function drawChart() {
   const host = $('chart');
   const bl = chartData && chartData.blocks;
   if (!bl || !bl.length) return;
-  const K = chartKey;
+  const K = 'n';
   host.innerHTML = '';
   host.classList.toggle('chart-grow', chartAnimate);
   chartAnimate = false;
@@ -389,7 +365,7 @@ function drawChart() {
   const busiest = peak > 0 ? bl.findIndex((b) => b[K] === peak) : -1;
 
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', style: scrolls ? `width:${W}px;max-width:none` : '',
-    'aria-label': `Bar chart of ${SERIES[K].many} per ${chartData.bucketMinutes / 60}-hour block, from ${fmtFull.format(bl[0].t)}.` +
+    'aria-label': `Bar chart of sign-ins per ${chartData.bucketMinutes / 60}-hour block, from ${fmtFull.format(bl[0].t)}.` +
       (busiest >= 0 ? ` The busiest block was ${blockRange(bl[busiest].t)} with ${signIns(peak)}.` : '') }, host);
   const defs = svgEl('defs', {}, svg);
   const pat = svgEl('pattern', { id: 'c-hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
@@ -493,12 +469,12 @@ function drawChart() {
 
 function fillChartText() {
   const bl = chartData.blocks;
-  const K = chartKey;
+  const K = 'n';
   const total = bl.reduce((a, b) => a + b[K], 0);
   const peak = Math.max(...bl.map((b) => b[K]));
   const hours = chartData.bucketMinutes / 60;
   const blockWord = Number.isInteger(hours) ? `${hours}-hour block` : `${chartData.bucketMinutes}-minute block`;
-  const parts = [`Each bar shows how many ${SERIES[K].what} during one ${blockWord} (IST).`];
+  const parts = [`Each bar shows how many students signed in during one ${blockWord} (IST).`];
   if (bl.some((b) => b.ongoing && b[K] > 0)) parts[0] += ' The striped bar is the block happening now.';
   if (peak > 0) {
     const b = bl.find((x) => x[K] === peak);
@@ -510,7 +486,7 @@ function fillChartText() {
     const sums = [0, 0, 0, 0];
     bl.forEach((b) => { sums[todIndex(b.t)] += b[K]; });
     const top = sums.indexOf(Math.max(...sums));
-    parts.push(`Across all days, most of them came during the ${TOD[top].name.toLowerCase()} (${TOD[top].range}).`);
+    parts.push(`Across all days, most people sign in during the ${TOD[top].name.toLowerCase()} (${TOD[top].range}).`);
     tod.innerHTML = TOD.map((g, i) => {
       const pct = Math.round((sums[i] / total) * 100);
       return `<li class="${i === top ? 'top' : ''}"><span class="tod-name">${g.name}</span><span class="tod-range">${g.range}</span>` +
@@ -529,7 +505,7 @@ function fillChartText() {
 // Show the bars, or a short note while the chosen series has nothing to show yet
 function renderChart() {
   const bl = (chartData && chartData.blocks) || [];
-  const empty = !bl.some((b) => b[chartKey] > 0);
+  const empty = !bl.some((b) => b.n > 0);
   $('chart-empty').hidden = !empty;
   for (const id of ['chart-wrap', 'chart-foot', 'chart-summary']) $(id).hidden = empty;
   if (empty) { $('chart-tod').hidden = true; $('chart-rows').innerHTML = ''; return; }
@@ -548,15 +524,6 @@ async function loadChart() {
   } catch (e) { /* keep last chart */ }
 }
 setInterval(loadChart, 60000);
-document.querySelectorAll('.series .seg').forEach((btn) => btn.addEventListener('click', () => {
-  if (btn.dataset.series === chartKey) return;
-  chartKey = btn.dataset.series;
-  document.querySelectorAll('.series .seg').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-  $('chart-col').textContent = SERIES[chartKey].col;
-  $('chart-empty').textContent = chartKey === 'n' ? 'The first bar appears with the first sign-in. Check back soon.' : 'No visitors yet.';
-  chartAnimate = true;
-  renderChart();
-}));
 if (window.ResizeObserver) {
   let lastW = 0;
   new ResizeObserver((entries) => {

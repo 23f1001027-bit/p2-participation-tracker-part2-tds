@@ -147,11 +147,6 @@
         <p class="count-line"><span class="count" id="count" aria-live="polite">–</span>
           <span class="count-label"><span id="count-noun">students have</span> signed in here after answering Participation Guess&nbsp;2</span></p>
         <p class="stamp" id="updated">&nbsp;</p>
-        <div class="visitors" id="visitors" hidden>
-          <p class="visitors-line"><span class="visitors-num" id="views-num">–</span>
-            <span class="visitors-label"><span id="views-noun">people have</span> opened this page<span id="views-share"></span></span></p>
-          <p class="visitors-note">Unique browsers, signed in or not. Anyone with the link counts, and a phone and a laptop count as two, so this isn&rsquo;t a count of answers.</p>
-        </div>
         <aside class="warning" role="note">
           <p><strong>This count is only an estimate, not the official total.</strong> It only includes students who chose to sign in here. Last time, that was about half of the players. Use it as a reference point: the real number could be higher or lower, so the final guess is your call.</p>
         </aside>
@@ -219,11 +214,7 @@
       <!-- ======== Activity chart ======== -->
       <section class="sec chart-box" id="chart-box">
         <p class="label label-row"><span>Activity</span><span class="label-muted">Times in IST</span></p>
-        <h2 class="title">When are people <em>showing up?</em></h2>
-        <div class="series" role="group" aria-label="What the chart shows">
-          <button type="button" class="seg" data-series="n" aria-pressed="true">Sign-ins</button>
-          <button type="button" class="seg" data-series="v" aria-pressed="false">Visitors</button>
-        </div>
+        <h2 class="title">When are people <em>signing in?</em></h2>
         <p class="chart-summary" id="chart-summary"></p>
         <p class="chart-empty" id="chart-empty" hidden>The first bar appears with the first sign-in. Check back soon.</p>
         <div class="chart-wrap" id="chart-wrap">
@@ -240,7 +231,7 @@
         <details class="chart-table">
           <summary>Show as a table</summary>
           <table>
-            <thead><tr><th scope="col">Block (IST)</th><th scope="col" id="chart-col">Sign-ins</th></tr></thead>
+            <thead><tr><th scope="col">Block (IST)</th><th scope="col">Sign-ins</th></tr></thead>
             <tbody id="chart-rows"></tbody>
           </table>
         </details>

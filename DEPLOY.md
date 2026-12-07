@@ -93,13 +93,10 @@ Render allows **only one active free Postgres database per workspace**, and Part
 ## Part C: Test it (5 minutes after saving Google settings)
 
 1. `https://participation-guess-part2-tracker.onrender.com/api/config` should show your client ID and `"deadline":"2026-12-13T23:59:59+05:30"`.
-2. Open the site. The **people have opened this page** number under the count should be at least 1.
-   - Reloading doesn't raise it.
-   - A private window or another device does.
-3. Click **Sign in with Google** and use your `@ds.study.iitm.ac.in` account.
+2. Click **Sign in with Google** and use your `@ds.study.iitm.ac.in` account.
    - Carlos pops up, and the count goes up by 1.
    - **Undo** takes it back down.
-4. A personal Gmail account should be refused.
+3. A personal Gmail account should be refused.
 
 **If sign-in fails**
 - `Error 400: origin_mismatch`: the origin in A4 doesn't exactly match the address bar. Fix it, Save, and wait 5 minutes.
@@ -120,6 +117,5 @@ Set these in the web service's **Environment** tab. Saving restarts the site, wh
 ## Notes
 - **Free database expiry:** a free database expires 30 days after it's created (around 6 January if you create it now), well after the 13 December deadline. Export anything you want before then.
 - **Staying awake:** the site pings itself every 10 minutes until 2 hours after the deadline, so it doesn't sleep.
-- **Don't change `HASH_SALT`** after people sign in. Everyone, and every visitor, would be counted again.
-- **Visitor counting:** the visitor number stops growing at the deadline. Each network address can add at most 30 new visitors an hour, so clearing cookies over and over can't pump it up. Set `VISITOR_NEW_PER_IP_HOUR` to change that.
+- **Don't change `HASH_SALT`** after people sign in. Everyone would be counted again.
 - Every push to `main` redeploys automatically.

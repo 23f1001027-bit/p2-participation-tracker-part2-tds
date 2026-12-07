@@ -191,12 +191,6 @@ button.link { background: none; border: 0; padding: 0; font: inherit; color: inh
 .stamp { margin: 18px 0 0; font-size: 14.5px; color: var(--muted); }
 @media (max-width: 640px) { .count-line { grid-template-columns: minmax(0, 1fr); } }
 
-.visitors { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--rule); }
-.visitors-line { margin: 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.visitors-num { font-family: var(--display); font-weight: 900; font-size: clamp(36px, 5vw, 52px); line-height: 1; letter-spacing: -.03em; color: var(--red-ink); font-variant-numeric: tabular-nums; }
-.visitors-label { font-family: var(--serif); font-weight: 600; font-size: clamp(17px, 2vw, 20px); line-height: 1.3; }
-.visitors-label #views-share { font-weight: 500; font-style: italic; color: var(--muted); }
-.visitors-note { margin: 8px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; max-width: 36em; }
 
 .warning { margin-top: 28px; padding: 16px 20px; border-left: 6px solid var(--red); background: var(--card); border-radius: 0 12px 12px 0; }
 .warning p { margin: 0; font-size: 15.5px; }
@@ -235,9 +229,6 @@ button.link { background: none; border: 0; padding: 0; font: inherit; color: inh
 @media (max-width: 520px) { .cp-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* Chart box */
-.series { display: inline-flex; padding: 4px; border: 2px solid var(--ink); border-radius: 999px; margin: 0 0 18px; }
-.seg { border: 0; background: transparent; color: var(--ink); padding: 8px 18px; border-radius: 999px; font-family: var(--display); font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
-.seg[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .chart-empty { padding: 26px; border: 2px dashed var(--rule); border-radius: 16px; color: var(--muted); text-align: center; }
 .chart-live { display: inline-flex; align-items: center; gap: 7px; margin: 0; }
 .chart-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.8s ease-in-out infinite; }
