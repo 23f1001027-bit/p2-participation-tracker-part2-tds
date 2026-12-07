@@ -434,10 +434,11 @@ function drawChart() {
   host.innerHTML = '';
   host.classList.toggle('chart-grow', chartAnimate);
   chartAnimate = false;
-  const m = { top: 24, right: 8, bottom: 30, left: 36 };
+  const hourly = chartData.bucketMinutes <= 60;
+  const m = { top: 24, right: 8, bottom: hourly ? 46 : 30, left: 36 };
   // Every bar carries its number, so keep bars at least MIN_BAND wide; on a narrow
   // screen the chart scrolls sideways instead of squashing the labels.
-  const MIN_BAND = 24;
+  const MIN_BAND = hourly ? 20 : 24;
   const viewW = Math.max(280, host.clientWidth);
   const W = Math.max(viewW, Math.ceil(m.left + m.right + bl.length * MIN_BAND));
   const scrolls = W > viewW + 1;
@@ -455,7 +456,7 @@ function drawChart() {
   const busiest = peak > 0 ? bl.findIndex((b) => b[K] === peak) : -1;
 
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', style: scrolls ? `width:${W}px;max-width:none` : '',
-    'aria-label': `Bar chart of sign-ins per ${chartData.bucketMinutes / 60}-hour block, from ${fmtFull.format(bl[0].t)}.` +
+    'aria-label': `Bar chart of sign-ins per ${hourly ? 'hour' : chartData.bucketMinutes / 60 + '-hour block'}, from ${fmtFull.format(bl[0].t)}.` +
       (busiest >= 0 ? ` The busiest block was ${blockRange(bl[busiest].t)} with ${signIns(peak)}.` : '') }, host);
   const defs = svgEl('defs', {}, svg);
   const pat = svgEl('pattern', { id: 'c-hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
@@ -487,6 +488,18 @@ function drawChart() {
     const lab = svgEl('text', { x: Math.min(Math.max(cx, m.left + (short ? 18 : 28)), W - m.right - (short ? 18 : 28)), y: H - 8, class: 'c-label', 'text-anchor': 'middle' }, svg);
     lab.textContent = fmtDayLabel.format(bl[i].t).replace(/,/g, '');
   });
+
+  // Hourly bars: small time marks under the bars at 6 a.m., 12 p.m. and 6 p.m. (IST)
+  if (hourly) {
+    bl.forEach((b, i) => {
+      const hr = new Date(b.t + IST_OFFSET);
+      if (hr.getUTCMinutes() || hr.getUTCHours() % 6 || hr.getUTCHours() === 0) return;
+      const xx = Math.round(m.left + i * band) + 0.5;
+      svgEl('line', { x1: xx, x2: xx, y1: m.top + ih, y2: m.top + ih + 4, class: 'c-base' }, svg);
+      const lab = svgEl('text', { x: xx, y: m.top + ih + 16, class: 'c-label c-hour', 'text-anchor': 'middle' }, svg);
+      lab.textContent = hourLabel(b.t).replace(/\.m\./, 'm').replace(' ', '');
+    });
+  }
 
   // Bars, coloured like a heatmap: 5 steps from pale (quiet) to deep red (busiest).
   // The ongoing block gets stripes on top: it is still filling up.
@@ -563,9 +576,9 @@ function fillChartText() {
   const total = bl.reduce((a, b) => a + b[K], 0);
   const peak = Math.max(...bl.map((b) => b[K]));
   const hours = chartData.bucketMinutes / 60;
-  const blockWord = Number.isInteger(hours) ? `${hours}-hour block` : `${chartData.bucketMinutes}-minute block`;
+  const blockWord = hours === 1 ? 'hour' : Number.isInteger(hours) ? `${hours}-hour block` : `${chartData.bucketMinutes}-minute block`;
   const parts = [`Each bar shows how many students signed in during one ${blockWord} (IST).`];
-  if (bl.some((b) => b.ongoing && b[K] > 0)) parts[0] += ' The striped bar is the block happening now.';
+  if (bl.some((b) => b.ongoing && b[K] > 0)) parts[0] += ` The striped bar is the ${hours === 1 ? 'hour' : 'block'} happening now.`;
   if (peak > 0) {
     const b = bl.find((x) => x[K] === peak);
     parts.push(`Busiest so far: ${blockRange(b.t)}, with ${signIns(peak)}.`);
