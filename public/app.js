@@ -194,14 +194,12 @@ function setLocked(on) {
     $('lock-sub').innerHTML = signedInNotCounted
       ? 'Press <strong>I&rsquo;ve answered in the bot</strong> below once you&rsquo;ve sent your answer, and the count appears.'
       : 'The count is only for students who are in it. Sign in with your DS account once you&rsquo;ve answered, and you&rsquo;ll see it for as long as you stay signed in.';
-    $('cta-text').textContent = signedInNotCounted ? 'Answered? Get counted' : 'Answered? Sign in to see it';
-  } else {
-    $('cta-text').textContent = 'Answered? Get counted';
   }
   if (on === locked) return;
   locked = on;
   document.body.classList.toggle('is-locked', on);
   $('lock-hero').hidden = !on;
+  $('lock-why').hidden = !on;
   $('live-badge').hidden = on || trackingStopped();
   if (on) {
     // Drop every number that was on screen (e.g. after signing out or undoing).
@@ -296,7 +294,7 @@ async function loadMe(forceStopped) {
     $('view-stopped').hidden = false;
     $('count-title').textContent = 'Final count';
     $('live-badge').hidden = true;
-    for (const id of ['view-login', 'view-app', 'user', 'share']) $(id).hidden = true;
+    for (const id of ['view-login', 'login-notes', 'view-app', 'user', 'share']) $(id).hidden = true;
     $('gsi-button').innerHTML = '';
     if (window.google && google.accounts && google.accounts.id) google.accounts.id.cancel();
     $('banner').textContent = 'Tracking stopped at 11:59:59 p.m. IST · This is not the official count';
@@ -306,6 +304,7 @@ async function loadMe(forceStopped) {
   me = await api('/api/me');
   $('view-stopped').hidden = true;
   $('view-login').hidden = me.loggedIn;
+  $('login-notes').hidden = me.loggedIn;
   $('view-app').hidden = !me.loggedIn;
   $('user').hidden = !me.loggedIn;
   if (me.loggedIn) {
@@ -340,6 +339,7 @@ setInterval(refreshCount, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCount(); });
 boot().catch(() => {
   $('view-login').hidden = false;
+  $('login-notes').hidden = false;
   showError($('login-error'), 'Could not reach the server. Refresh in a moment (the free server takes ~30s to wake up).');
 });
 
