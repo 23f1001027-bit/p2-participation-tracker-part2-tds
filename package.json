@@ -1,5 +1,5 @@
 {
-  "name": "p2-participation-tracker-part2-tds",
+  "name": "participation-guess-part2-tracker",
   "version": "2.0.0",
   "private": true,
   "description": "Self-reported participation counter for TDS Project 2 Participation Guess 2 (IITM BS students only).",

@@ -142,10 +142,27 @@ function renderOfficial(answer) {
   $('official-box').hidden = false;
 }
 
+// ---------- Unique visitors ----------
+function renderViews(views, count, stopped) {
+  if (typeof views !== 'number') return;
+  $('visitors').hidden = false;
+  $('views-num').textContent = views.toLocaleString('en-IN');
+  $('views-noun').textContent = views === 1 ? (stopped ? 'person had' : 'person has') : (stopped ? 'people had' : 'people have');
+  // Signed-in students are almost always visitors too, so this share is meaningful once there are a few.
+  $('views-share').textContent = views >= 10 && count <= views
+    ? ` · ${Math.round((count / views) * 100)}% of them signed in` : '';
+}
+
+// Count this browser once (the server ignores repeats). Bots that don't run JavaScript never call it.
+async function countView() {
+  try { await api('/api/view', { method: 'POST', body: '{}' }); } catch (e) { /* not important */ }
+}
+
 async function refreshCount() {
   try {
-    const { count, lastSignIn, deadlinePassed, checkpoint, officialAnswer } = await api('/api/count');
+    const { count, lastSignIn, views, deadlinePassed, checkpoint, officialAnswer } = await api('/api/count');
     animateCount(count);
+    renderViews(views, count, deadlinePassed || trackingStopped());
     const stopped = deadlinePassed || trackingStopped();
     $('updated').textContent = stampText(lastSignIn, stopped);
     renderCheckpoint(checkpoint, count, stopped);
@@ -229,6 +246,7 @@ async function loadMe(forceStopped) {
 async function boot() {
   config = await api('/api/config');
   $('domain-label').textContent = '@' + config.domain;
+  await countView();
   await Promise.all([loadMe(), refreshCount()]);
 }
 
@@ -270,7 +288,7 @@ boot().catch(() => {
   $('share-copy').addEventListener('click', copy);
   $('share-native').addEventListener('click', async () => {
     if (navigator.share) {
-      try { await navigator.share({ title: 'Guess the Guessers II', text, url }); } catch (e) { /* closed */ }
+      try { await navigator.share({ title: 'Participation Guess Part 2 Tracker', text, url }); } catch (e) { /* closed */ }
     } else {
       copy();
     }

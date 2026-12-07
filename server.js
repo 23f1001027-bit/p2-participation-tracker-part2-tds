@@ -22,6 +22,10 @@ const HASH_SALT = process.env.HASH_SALT || '';
 const IS_PROD = process.env.NODE_ENV === 'production';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const COOKIE_NAME = 'p2b_session';
+// Unique-visitor counting: a random, meaningless ID in a cookie (no IP, no email, no fingerprinting).
+const VISITOR_COOKIE = 'p2b_visitor';
+const VISITOR_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+const VISITOR_NEW_PER_IP_HOUR = parseInt(process.env.VISITOR_NEW_PER_IP_HOUR || '', 10) || 30;
 
 if (!GOOGLE_CLIENT_ID) console.warn('[warn] GOOGLE_CLIENT_ID is not set: sign-in will not work.');
 if (!SESSION_SECRET || !HASH_SALT) {
@@ -41,6 +45,10 @@ const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 function studentId(email) {
   return crypto.createHmac('sha256', hashSalt).update(email.trim().toLowerCase()).digest('hex');
 }
+// Visitors are stored as a keyed hash of their random cookie ID, in a separate table.
+function visitorId(vid) {
+  return crypto.createHmac('sha256', hashSalt).update('visitor:' + vid).digest('hex');
+}
 
 // ---------- Storage (Postgres on Render, JSON file locally) ----------
 function createStore() {
@@ -58,7 +66,7 @@ function createStore() {
     return {
       kind: 'postgres',
       async init() {
-        // Part 2 keeps its own tables (all prefixed p2b_), so it can share Part 1's database.
+        // Tables are prefixed p2b_ so they can never clash with Part 1's, even in a shared database.
         // Each student is a keyed hash of their email plus when they were counted. No names, no emails.
         await pool.query(`CREATE TABLE IF NOT EXISTS p2b_participants (
           id TEXT PRIMARY KEY,
@@ -68,6 +76,10 @@ function createStore() {
         await pool.query('CREATE TABLE IF NOT EXISTS p2b_meta (k TEXT PRIMARY KEY, v TIMESTAMPTZ)');
         // Count over time for the chart: just (time, total). Never linked to any student.
         await pool.query('CREATE TABLE IF NOT EXISTS p2b_count_history (t TIMESTAMPTZ NOT NULL DEFAULT now(), n INT NOT NULL)');
+        await pool.query(`CREATE TABLE IF NOT EXISTS p2b_views (
+          id TEXT PRIMARY KEY,
+          first_seen TIMESTAMPTZ NOT NULL DEFAULT now()
+        )`);
       },
       async has(id) {
         const r = await pool.query('SELECT 1 FROM p2b_participants WHERE id = $1', [id]);
@@ -84,8 +96,13 @@ function createStore() {
       async stats() {
         const r = await pool.query(`SELECT (SELECT COUNT(*)::int FROM p2b_participants) AS n,
                                            (SELECT v FROM p2b_meta WHERE k = 'last_change') AS last,
-                                           (SELECT MAX(answered_at) FROM p2b_participants) AS last_sign_in`);
-        return { count: r.rows[0].n, lastUpdate: r.rows[0].last, lastSignIn: r.rows[0].last_sign_in };
+                                           (SELECT MAX(answered_at) FROM p2b_participants) AS last_sign_in,
+                                           (SELECT COUNT(*)::int FROM p2b_views) AS views`);
+        return { count: r.rows[0].n, lastUpdate: r.rows[0].last, lastSignIn: r.rows[0].last_sign_in, views: r.rows[0].views };
+      },
+      async addView(id) {
+        const r = await pool.query('INSERT INTO p2b_views (id) VALUES ($1) ON CONFLICT DO NOTHING', [id]);
+        return r.rowCount > 0;
       },
       async _touch() {
         await pool.query(`INSERT INTO p2b_meta (k, v) VALUES ('last_change', now())
@@ -100,7 +117,7 @@ function createStore() {
   }
 
   const file = process.env.DATA_FILE || path.join(__dirname, 'data.json');
-  let data = { ids: {}, lastChange: null, history: [] }; // ids: { hash: answeredAtISO }; history: [[ms, n]]
+  let data = { ids: {}, lastChange: null, history: [], views: {} }; // ids/views: { hash: ISO time }; history: [[ms, n]]
   return {
     kind: 'file',
     async init() {
@@ -113,13 +130,15 @@ function createStore() {
       if (!Array.isArray(data.history)) {
         data.history = Object.values(data.ids).sort().map((t, i) => [new Date(t).getTime(), i + 1]);
       }
+      if (!data.views || typeof data.views !== 'object') data.views = {};
     },
     async has(id) { return Object.prototype.hasOwnProperty.call(data.ids, id); },
     async add(id) { if (!(await this.has(id))) { data.lastChange = data.ids[id] = new Date().toISOString(); this._log(); this._save(); } },
     async remove(id) { if (await this.has(id)) { delete data.ids[id]; data.lastChange = new Date().toISOString(); this._log(); this._save(); } },
     async history() { return data.history.map(([t, n]) => ({ t, n })); },
     _log() { data.history.push([Date.now(), Object.keys(data.ids).length]); },
-    async stats() { return { count: Object.keys(data.ids).length, lastUpdate: data.lastChange, lastSignIn: Object.values(data.ids).sort().pop() || null }; },
+    async stats() { return { count: Object.keys(data.ids).length, lastUpdate: data.lastChange, lastSignIn: Object.values(data.ids).sort().pop() || null, views: Object.keys(data.views).length }; },
+    async addView(id) { if (data.views[id]) return false; data.views[id] = new Date().toISOString(); this._save(); return true; },
     _save() { fs.writeFileSync(file, JSON.stringify(data)); },
   };
 }
@@ -330,9 +349,9 @@ app.get('/api/me', async (req, res, next) => {
 
 app.get('/api/count', async (req, res, next) => {
   try {
-    const { count, lastUpdate, lastSignIn } = await cachedStats();
+    const { count, lastUpdate, lastSignIn, views } = await cachedStats();
     res.set('Cache-Control', 'no-store');
-    res.json({ count, lastUpdate, lastSignIn, deadlinePassed: deadlinePassed(),
+    res.json({ count, lastUpdate, lastSignIn, views, deadlinePassed: deadlinePassed(),
       checkpoint: await checkpointInfo(), officialAnswer: OFFICIAL_ANSWER });
   } catch (e) { next(e); }
 });
@@ -354,6 +373,37 @@ app.get('/api/history', async (req, res, next) => {
     if (!CHART.enabled) return res.json({ enabled: false, blocks: [] });
     res.set('Cache-Control', 'no-store');
     res.json(await chartSeries());
+  } catch (e) { next(e); }
+});
+
+// ---------- Unique visitors ----------
+// The page calls this once per load. Link-preview bots and crawlers don't run JavaScript,
+// and the keep-awake ping hits /healthz, so neither is counted. A browser gets a random ID
+// cookie the first time; the same browser is never counted twice. Nothing else is recorded.
+// To stop one person inflating the number by clearing cookies, each IP address may create
+// only a limited number of new visitor IDs per hour (kept in memory, never stored).
+const newVisitorsByIp = new Map(); // ip -> { n, resetAt }
+setInterval(() => { const now = Date.now(); for (const [ip, v] of newVisitorsByIp) if (v.resetAt < now) newVisitorsByIp.delete(ip); }, 10 * 60 * 1000).unref();
+
+app.post('/api/view', async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (deadlinePassed()) return res.json({ counted: false, stopped: true });
+    let vid = req.cookies[VISITOR_COOKIE];
+    if (typeof vid !== 'string' || !/^[a-f0-9]{32}$/.test(vid)) {
+      const now = Date.now();
+      const slot = newVisitorsByIp.get(req.ip) || { n: 0, resetAt: now + 3600 * 1000 };
+      if (slot.resetAt < now) { slot.n = 0; slot.resetAt = now + 3600 * 1000; }
+      if (slot.n >= VISITOR_NEW_PER_IP_HOUR) return res.json({ counted: false });
+      slot.n += 1;
+      newVisitorsByIp.set(req.ip, slot);
+      vid = crypto.randomBytes(16).toString('hex');
+    }
+    // Refresh the cookie on every visit so it lasts a year from the latest visit.
+    res.cookie(VISITOR_COOKIE, vid, { httpOnly: true, secure: IS_PROD, sameSite: 'lax', maxAge: VISITOR_TTL_MS, path: '/' });
+    const added = await store.addView(visitorId(vid));
+    if (added) clearCountCache();
+    res.json({ counted: added });
   } catch (e) { next(e); }
 });
 

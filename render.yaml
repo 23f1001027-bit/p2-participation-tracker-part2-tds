@@ -1,15 +1,24 @@
-# Render Blueprint for Part II: one free web service.
-# Render dashboard → New → Blueprint → pick this repo.
+# Render Blueprint: Participation Guess Part 2 Tracker.
+# Render dashboard → New → Blueprint → pick this repo. It creates two things:
+#   1. a free Postgres database, participation-guess-part2-db
+#   2. a free web service, participation-guess-part2-tracker
+#      (→ https://participation-guess-part2-tracker.onrender.com)
 #
-# Database: Render's free plan allows only one free Postgres database per workspace, and Part I
-# already has one. Part II keeps its own tables (all named p2b_...), so it can safely share that
-# database. When Render asks for DATABASE_URL, paste the Part I database's *Internal Database URL*.
+# Render allows only ONE active free Postgres database per workspace: suspend Part 1's database
+# first, or deploy this Blueprint in a new workspace (see DEPLOY.md, Part B).
+databases:
+  - name: participation-guess-part2-db
+    plan: free
+    region: singapore
+    databaseName: participation_guess_part2
+    user: participation_guess_part2
+
 services:
   - type: web
-    name: p2-participation-tracker-part2
+    name: participation-guess-part2-tracker
     runtime: node
     plan: free
-    region: singapore        # must match the database's region for the Internal URL to work
+    region: singapore        # same region as the database, so the internal connection works
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /healthz
@@ -20,7 +29,9 @@ services:
       - key: GOOGLE_CLIENT_ID
         sync: false          # Render asks you for this value when you create the Blueprint
       - key: DATABASE_URL
-        sync: false          # paste Part I's Internal Database URL (see above)
+        fromDatabase:
+          name: participation-guess-part2-db
+          property: connectionString
       - key: SESSION_SECRET
         generateValue: true
       - key: HASH_SALT

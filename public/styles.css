@@ -68,7 +68,7 @@ strong { font-weight: 700; }
   box-shadow: inset 0 0 0 2px var(--forest), inset 0 0 0 3.5px var(--card);
 }
 [data-theme="dark"] .brand-seal { color: #1c241c; }
-.brand-text em { font-family: var(--display); font-style: italic; font-weight: 700; color: var(--rose-deep); text-transform: none; margin-left: .2em; }
+.brand-text em { font-family: var(--display); font-style: italic; font-weight: 700; color: var(--rose-deep); text-transform: none; margin: 0 .2em; }
 .brand-bar { opacity: .4; margin: 0 .2em; }
 .top-right { display: flex; align-items: center; gap: 18px; }
 .user { display: flex; align-items: center; gap: 14px; font-size: 14px; font-style: italic; }
@@ -84,8 +84,8 @@ strong { font-weight: 700; }
 @media (max-width: 640px) {
   .brand { font-size: 11.5px; line-height: 1.3; gap: 9px; min-width: 0; }
   .brand-bar { display: none; }
-  .brand-text { display: flex; flex-direction: column; }
-  .brand-text em { margin: 0; }
+  .brand-text { display: block; max-width: 13em; line-height: 1.25; }
+  .brand-text em { margin: 0 .15em; }
   .user { flex-direction: column; align-items: flex-end; gap: 0; font-size: 12px; }
   .user .link { font-size: 12px; }
   .top-right { gap: 10px; flex: none; }
@@ -562,3 +562,13 @@ footer a { color: var(--muted); }
   .box-head { flex-wrap: wrap; row-gap: 2px; }
   .box-head > span { white-space: nowrap; }
 }
+
+/* ---------- Unique visitors (under the live count) ---------- */
+.visitors { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--muted); padding-right: clamp(180px, 24vw, 250px); }
+.visitors[hidden] { display: none; }
+.visitors-line { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.visitors-num { font-family: var(--display); font-weight: 900; font-size: clamp(28px, 4vw, 38px); line-height: 1; color: var(--rose-deep); font-variant-numeric: lining-nums tabular-nums; }
+.visitors-label { font-family: var(--display); font-weight: 700; font-size: clamp(15px, 1.8vw, 18px); line-height: 1.3; }
+.visitors-label #views-share { font-weight: 400; font-style: italic; color: var(--muted); }
+.visitors-note { margin: 6px 0 0; font-size: 13px; font-style: italic; color: var(--muted); line-height: 1.45; max-width: 34em; }
+@media (max-width: 640px) { .visitors { padding-right: 0; } }

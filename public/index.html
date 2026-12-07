@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guess the Guessers II · P2 Participation Tracker</title>
-  <meta name="description" content="Live count of students who answered Participation Guess 2 in TDS Project 2, kept by students.">
+  <title>Participation Guess Part 2 Tracker</title>
+  <meta name="description" content="Participation Guess Part 2 Tracker: a live count of students who answered Participation Guess 2 in TDS Project 2, kept by students.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%233e6a3c'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23ece6cf' stroke-width='4'/><text x='50' y='64' font-family='Georgia,serif' font-size='40' font-weight='700' fill='%23ece6cf' text-anchor='middle'>II</text></svg>">
   <script src="/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-seal" aria-hidden="true">II</span>
-      <span class="brand-text">Project&nbsp;2 <span class="brand-bar" aria-hidden="true">|</span> Participation Game&nbsp;Tracker <em>Part&nbsp;II</em></span>
+      <span class="brand-text">Participation Guess <em>Part&nbsp;2</em> Tracker</span>
     </a>
     <div class="top-right">
       <div class="user" id="user" hidden>
@@ -184,6 +184,11 @@
           <p class="count-line"><span class="count" id="count" aria-live="polite">–</span>
             <span class="count-label"><span id="count-noun">students have</span> signed in here after answering Participation Guess&nbsp;2</span></p>
           <div class="box-foot" id="updated">&nbsp;</div>
+          <div class="visitors" id="visitors" hidden>
+            <p class="visitors-line"><span class="visitors-num" id="views-num">–</span>
+              <span class="visitors-label"><span id="views-noun">people have</span> opened this page<span id="views-share"></span></span></p>
+            <p class="visitors-note">Unique browsers, signed in or not. Anyone with the link counts, and a phone and a laptop count as two, so this isn't a count of answers.</p>
+          </div>
           <div class="pat-wrap">
             <div class="pat-tip" id="pat-tip" role="status" aria-live="polite">Thanks for giving Carlos a head pat, he really likes them!</div>
             <button class="pat-carlos" id="pat-carlos" type="button" aria-label="Give Carlos the site doggo a head pat" aria-describedby="pat-tip">
