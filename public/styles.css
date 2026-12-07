@@ -330,6 +330,7 @@ footer .nap-tip { background: #f6f0e4; color: #141414; border-color: #f6f0e4; }
 .c-val { fill: var(--ink); font-family: var(--mono); font-size: 11px; font-weight: 700; }
 .c-val-top { font-family: var(--display); font-size: 15px; font-weight: 900; }
 .c-val-zero { fill: var(--muted); font-weight: 400; font-size: 10px; }
+.c-hour { font-size: 10px; }
 .chart-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-top: 10px; }
 .heat-legend { display: flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .heat-legend span:first-child { margin-right: 4px; }

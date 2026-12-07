@@ -181,12 +181,12 @@ function clearCountCache() { countCache = null; historyCache = null; }
 // ---------- Count-over-time chart ----------
 // Only the site owner controls the chart, through environment variables on Render:
 //   CHART_ENABLED=false         hide the chart
-//   CHART_BUCKET_MINUTES=360    one bar per N minutes (min 5); 360 = four 6-hour blocks a day
+//   CHART_BUCKET_MINUTES=60     one bar per N minutes (min 5); 60 = one bar per hour, 360 = 6-hour blocks
 //   CHART_START=<ISO time>      first time shown (default: first recorded change)
 //   CHART_END=<ISO time>        last time shown (default: now, capped at DEADLINE)
 const CHART = {
   enabled: process.env.CHART_ENABLED !== 'false',
-  bucketMin: Math.max(5, parseInt(process.env.CHART_BUCKET_MINUTES || '360', 10) || 360),
+  bucketMin: Math.max(5, parseInt(process.env.CHART_BUCKET_MINUTES || '60', 10) || 60),
   start: process.env.CHART_START ? new Date(process.env.CHART_START).getTime() : null,
   end: process.env.CHART_END ? new Date(process.env.CHART_END).getTime() : null,
 };

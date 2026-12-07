@@ -51,7 +51,7 @@ Students answer in the Telegram bot, then sign in here with their `@ds.study.iit
 | `OFFICIAL_ANSWER` | empty | The final official number, once released |
 | `FORECAST_ENABLED` | `true` | `false` hides the forecast card |
 | `CHART_ENABLED` | `true` | `false` hides the chart |
-| `CHART_BUCKET_MINUTES` | `360` | One bar per N minutes (360 = four 6-hour blocks a day, IST) |
+| `CHART_BUCKET_MINUTES` | `60` | One bar per N minutes (60 = one bar per hour; 360 = 6-hour blocks, IST) |
 | `CHART_START` / `CHART_END` | auto | Limit the chart's time range |
 | `KEEP_AWAKE` | on | `false` stops the self-ping that keeps the free instance awake |
 
