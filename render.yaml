@@ -1,0 +1,33 @@
+# Render Blueprint for Part II: one free web service.
+# Render dashboard → New → Blueprint → pick this repo.
+#
+# Database: Render's free plan allows only one free Postgres database per workspace, and Part I
+# already has one. Part II keeps its own tables (all named p2b_...), so it can safely share that
+# database. When Render asks for DATABASE_URL, paste the Part I database's *Internal Database URL*.
+services:
+  - type: web
+    name: p2-participation-tracker-part2
+    runtime: node
+    plan: free
+    region: singapore        # must match the database's region for the Internal URL to work
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GOOGLE_CLIENT_ID
+        sync: false          # Render asks you for this value when you create the Blueprint
+      - key: DATABASE_URL
+        sync: false          # paste Part I's Internal Database URL (see above)
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: HASH_SALT
+        generateValue: true
+      - key: ALLOWED_DOMAIN
+        value: ds.study.iitm.ac.in
+      - key: DEADLINE
+        value: "2026-12-13T23:59:59+05:30"
+      - key: CHECKPOINT
+        value: "2026-12-12T23:59:59+05:30"

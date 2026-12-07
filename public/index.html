@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guess the Guessers II · P2 Participation Tracker</title>
+  <meta name="description" content="Live count of students who answered Participation Guess 2 in TDS Project 2, kept by students.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%233e6a3c'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23ece6cf' stroke-width='4'/><text x='50' y='64' font-family='Georgia,serif' font-size='40' font-weight='700' fill='%23ece6cf' text-anchor='middle'>II</text></svg>">
+  <script src="/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display+SC:wght@700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-seal" aria-hidden="true">II</span>
+      <span class="brand-text">Project&nbsp;2 <span class="brand-bar" aria-hidden="true">|</span> Participation Game&nbsp;Tracker <em>Part&nbsp;II</em></span>
+    </a>
+    <div class="top-right">
+      <div class="user" id="user" hidden>
+        <span>Signed in</span>
+        <button class="link" id="logout">Sign out</button>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Plate I: the census house in the hills -->
+    <section class="plate" aria-label="Illustration: little birds flying in to a census house in green hills, one bird for each student who answers">
+      <svg class="plate-art" viewBox="0 0 1100 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f1efd9"/><stop offset="1" stop-color="#dfe6c3"/>
+          </linearGradient>
+          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#2b3324" stroke-width="1" opacity=".13"/>
+          </pattern>
+          <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+            <line x1="0" y1="0" x2="0" y2="5" stroke="#1d3320" stroke-width="1" opacity=".25"/>
+          </pattern>
+        </defs>
+        <rect width="1100" height="380" fill="url(#sky)"/>
+        <!-- sun and rays -->
+        <g class="sun">
+          <g stroke="#e3a99c" stroke-width="2.2" stroke-linecap="round" opacity=".85">
+            <path d="M560 162 L560 36"/><path d="M560 162 L516 42"/><path d="M560 162 L604 42"/>
+            <path d="M560 162 L476 62"/><path d="M560 162 L644 62"/><path d="M560 162 L442 92"/><path d="M560 162 L678 92"/>
+            <path d="M560 162 L420 126"/><path d="M560 162 L700 126"/>
+          </g>
+          <circle cx="560" cy="176" r="78" fill="#eab3a5"/>
+          <circle cx="560" cy="176" r="78" fill="url(#hatch)"/>
+        </g>
+        <!-- far hills -->
+        <path d="M0 230 C120 170 220 200 330 178 C430 158 470 210 560 205 C660 200 700 150 820 168 C930 184 1010 150 1100 170 L1100 380 L0 380Z" fill="#c9d8a8"/>
+        <path d="M0 230 C120 170 220 200 330 178 C430 158 470 210 560 205 C660 200 700 150 820 168 C930 184 1010 150 1100 170 L1100 380 L0 380Z" fill="url(#hatch)"/>
+        <!-- mid hills -->
+        <path d="M0 262 C90 228 180 250 280 236 C380 222 430 262 520 258 C600 255 640 226 740 230 C850 234 930 206 1100 222 L1100 380 L0 380Z" fill="#9fbd7e"/>
+        <!-- clouds of trees on the mid hills -->
+        <g fill="#5f8c4f">
+          <path d="M150 246c-8-14 10-22 18-14 4-12 24-10 24 4 12-2 16 14 4 18h-40c-8 0-10-6-6-8z"/>
+          <path d="M820 232c-8-12 8-20 16-12 4-12 22-10 22 4 12-2 14 12 4 16h-36c-8 0-9-5-6-8z"/>
+          <path d="M930 222c-6-10 7-16 13-10 3-9 18-8 18 3 9-1 11 10 3 12h-29c-6 0-7-3-5-5z"/>
+          <path d="M260 238c-6-10 7-16 13-10 3-9 18-8 18 3 9-1 11 10 3 12h-29c-6 0-7-3-5-5z"/>
+        </g>
+        <!-- near meadow -->
+        <path d="M0 300 C140 270 300 292 420 284 C520 278 600 300 700 296 C820 291 940 268 1100 282 L1100 380 L0 380Z" fill="#7ea55f"/>
+        <path d="M0 300 C140 270 300 292 420 284 C520 278 600 300 700 296 C820 291 940 268 1100 282 L1100 380 L0 380Z" fill="url(#hatch)"/>
+        <!-- the river -->
+        <path d="M470 380 C500 350 520 336 548 326 C580 316 610 312 640 306 C610 320 590 332 582 346 C574 360 580 372 600 380Z" fill="#cfe0c4" opacity=".9"/>
+        <!-- the census house -->
+        <g class="house" stroke="#2b3324" stroke-width="1.4" stroke-linejoin="round">
+          <!-- tower -->
+          <path d="M548 128 L560 100 L572 128Z" fill="#5d7f5a"/>
+          <line x1="560" y1="100" x2="560" y2="84" stroke-width="1.2"/>
+          <path d="M560 84 L576 89 L560 94Z" fill="#d9837a"/>
+          <rect x="546" y="128" width="28" height="74" fill="#f3efdc"/>
+          <circle cx="560" cy="148" r="9" fill="#f9f6e8"/>
+          <path d="M560 148 L560 141.5 M560 148 L564.5 146" stroke-width="1.1" stroke-linecap="round"/>
+          <rect x="554" y="166" width="12" height="16" rx="6" fill="#b9cfa0"/>
+          <!-- left wing: glasshouse -->
+          <path d="M470 206 L470 176 C470 160 500 150 520 150 L546 150 L546 206Z" fill="#e7eed6"/>
+          <g stroke-width="1" fill="none" opacity=".8">
+            <path d="M480 206 V168 M492 206 V158 M504 206 V153 M516 206 V151 M528 206 V150 M538 206 V150"/>
+            <path d="M470 186 H546 M472 170 H546"/>
+          </g>
+          <!-- right wing: house -->
+          <path d="M574 206 V160 L612 140 L650 160 V206Z" fill="#f3efdc"/>
+          <path d="M568 162 L612 136 L656 162" fill="none" stroke-width="2"/>
+          <g fill="#b9cfa0">
+            <rect x="584" y="168" width="12" height="14"/><rect x="606" y="168" width="12" height="14"/><rect x="628" y="168" width="12" height="14"/>
+            <rect x="584" y="188" width="12" height="12"/><rect x="628" y="188" width="12" height="12"/>
+          </g>
+          <path d="M606 206 V190 C606 184 618 184 618 190 V206Z" fill="#7a5a3a"/>
+          <rect x="460" y="206" width="200" height="6" fill="#d8d0b0"/>
+        </g>
+        <!-- birds flying in: one bird for each student who answers -->
+        <g class="birds" fill="none" stroke="#2b3324" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path class="b b1" d="M232 120 q8 -8 14 0 q6 -8 14 0"/>
+          <path class="b b2" d="M300 92 q6 -6 11 0 q5 -6 11 0"/>
+          <path class="b b3" d="M372 140 q7 -7 12 0 q5 -7 12 0"/>
+          <path class="b b4" d="M430 104 q5 -5 9 0 q4 -5 9 0"/>
+          <path class="b b5" d="M488 132 q4 -4 7 0 q3 -4 7 0"/>
+          <path class="b b6" d="M842 96 q8 -8 14 0 q6 -8 14 0"/>
+          <path class="b b7" d="M770 128 q6 -6 11 0 q5 -6 11 0"/>
+          <path class="b b8" d="M700 104 q5 -5 9 0 q4 -5 9 0"/>
+          <path class="b b9" d="M640 126 q4 -4 7 0 q3 -4 7 0"/>
+          <path class="b b10" d="M930 140 q7 -7 12 0 q5 -7 12 0"/>
+        </g>
+        <!-- dark woods framing the corners -->
+        <path d="M0 160 C40 170 70 200 92 236 C112 268 150 300 190 312 C230 324 250 352 262 380 L0 380Z" fill="#355c37"/>
+        <path d="M0 160 C40 170 70 200 92 236 C112 268 150 300 190 312 C230 324 250 352 262 380 L0 380Z" fill="url(#hatch2)"/>
+        <path d="M1100 140 C1060 160 1032 196 1010 230 C990 262 950 300 910 314 C872 326 852 352 840 380 L1100 380Z" fill="#355c37"/>
+        <path d="M1100 140 C1060 160 1032 196 1010 230 C990 262 950 300 910 314 C872 326 852 352 840 380 L1100 380Z" fill="url(#hatch2)"/>
+        <g fill="#24412a">
+          <path d="M40 300c-12-18 12-30 24-18 6-16 32-12 32 6 16-2 20 18 4 24H48c-10 0-14-8-8-12z"/>
+          <path d="M120 340c-12-18 12-30 24-18 6-16 32-12 32 6 16-2 20 18 4 24h-52c-10 0-14-8-8-12z"/>
+          <path d="M980 300c-12-18 12-30 24-18 6-16 32-12 32 6 16-2 20 18 4 24h-52c-10 0-14-8-8-12z"/>
+          <path d="M900 344c-12-18 12-30 24-18 6-16 32-12 32 6 16-2 20 18 4 24h-52c-10 0-14-8-8-12z"/>
+          <path d="M20 220c-9-14 9-22 18-13 4-12 24-9 24 5 12-2 15 13 3 18H26c-8 0-10-6-6-10z"/>
+          <path d="M1040 206c-9-14 9-22 18-13 4-12 24-9 24 5 12-2 15 13 3 18h-39c-8 0-10-6-6-10z"/>
+        </g>
+        <!-- grasses -->
+        <g stroke="#24412a" stroke-width="1.4" stroke-linecap="round" opacity=".7">
+          <path d="M330 330 l-4 -12 M336 330 l0 -15 M342 330 l4 -12"/>
+          <path d="M760 336 l-4 -12 M766 336 l0 -15 M772 336 l4 -12"/>
+          <path d="M420 352 l-3 -10 M425 352 l0 -12 M430 352 l3 -10"/>
+          <path d="M690 356 l-3 -10 M695 356 l0 -12 M700 356 l3 -10"/>
+        </g>
+      </svg>
+      <p class="plate-note plate-note-l"><span class="dropcap">T</span>he Census House stands in the green hills above the course. Each little bird that flies in is one student who has answered the question in the Telegram bot and come here to be counted.</p>
+      <p class="plate-note plate-note-r">Nobody here knows the real number. The house only counts the birds that land. Last time, about half of them did. The rest flew straight past, so read every count on this page as a floor, not the answer.</p>
+    </section>
+
+    <!-- Masthead -->
+    <section class="masthead">
+      <svg class="otter otter-l" viewBox="0 0 170 90" aria-hidden="true" focusable="false"><use href="#lineCarlos"/></svg>
+      <div class="mast-text">
+        <p class="kicker">&lsquo;The great guesser census, part the second&rsquo;</p>
+        <h1 aria-label="Guess the Guessers, Part Two">Guess the Guessers <span class="roman">II</span></h1>
+        <p class="standfirst">A live count of students who have answered Participation Guess&nbsp;2, kept by students, for students</p>
+        <p class="dateline"><span>Vol. II</span><span>Checkpoint Sat 12 Dec</span><span>Closes Sun 13 Dec, 11:59:59 p.m. IST</span></p>
+      </div>
+      <svg class="otter otter-r" viewBox="0 0 170 90" aria-hidden="true" focusable="false"><use href="#lineCarlos"/></svg>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="lineCarlos" viewBox="0 0 170 90">
+          <g class="lc" stroke-linecap="round" stroke-linejoin="round">
+            <path class="lc-tail" d="M36 44 C24 40 16 30 14 18 C13 14 18 13 19 17 C22 28 28 34 38 37" />
+            <path class="lc-body" d="M34 38 C34 30 42 26 52 26 L112 26 C124 26 132 32 132 42 C132 54 124 60 112 60 L52 60 C42 60 34 54 34 46Z"/>
+            <path class="lc-leg" d="M48 58 L46 72 L54 72 L56 60 M62 60 L62 72 L70 72 L70 60 M100 60 L100 72 L108 72 L108 60 M114 58 L116 72 L124 72 L122 58"/>
+            <path class="lc-head" d="M120 30 C120 16 132 10 142 12 C150 14 154 20 156 26 L164 30 C168 32 167 38 162 39 L148 40 C142 46 130 46 124 40 C121 37 120 34 120 30Z"/>
+            <path class="lc-ear" d="M134 16 C126 18 122 28 124 38 C125 44 132 44 134 38 C136 32 138 22 134 16Z"/>
+            <circle class="lc-eye" cx="146" cy="22" r="2"/>
+            <circle class="lc-nose" cx="164" cy="33" r="2.6"/>
+            <path class="lc-collar" d="M122 34 C124 44 126 50 128 56"/>
+          </g>
+        </symbol>
+      </svg>
+    </section>
+
+    <div class="rule-orn" aria-hidden="true"><span>❦</span></div>
+
+    <div class="columns">
+      <div class="col-main">
+        <blockquote class="box question">
+          <div class="box-head"><span>The question</span><span>Participation Guess 2 · 1 mark</span></div>
+          <p class="q-text">How many students with <strong>@ds.study.iitm.ac.in</strong> emails will answer <em>this</em> question by the end of Sunday, 13&nbsp;December&nbsp;2026 (India time)?</p>
+          <p class="q-note">At the end of Saturday 12 December, the course will announce how many have answered so far. You can then change your guess. Up to 0.25 marks for your last guess before that checkpoint, and up to 0.75 for your final guess.</p>
+          <a class="bot-link" href="https://t.me/tdsiitmbot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.3c.3-1.3-.5-1.9-1-1.4zM9.6 14.1l9-7.4-7.4 8.6-.3 3.3-1.3-4.5z"/></svg>Answer it in the Telegram bot <span aria-hidden="true">→</span></a>
+        </blockquote>
+
+        <div class="box counter">
+          <div class="box-head">
+            <span id="count-title">Live count</span>
+            <span class="live" id="live-badge"><i></i>Live</span>
+          </div>
+          <p class="count-line"><span class="count" id="count" aria-live="polite">–</span>
+            <span class="count-label"><span id="count-noun">students have</span> signed in here after answering Participation Guess&nbsp;2</span></p>
+          <div class="box-foot" id="updated">&nbsp;</div>
+          <div class="pat-wrap">
+            <div class="pat-tip" id="pat-tip" role="status" aria-live="polite">Thanks for giving Carlos a head pat, he really likes them!</div>
+            <button class="pat-carlos" id="pat-carlos" type="button" aria-label="Give Carlos the site doggo a head pat" aria-describedby="pat-tip">
+              <svg class="carlos carlos-mini" viewBox="0 0 250 150" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="hs-dog2" x="-20%" y="-20%" width="150%" height="150%">
+                <feOffset in="SourceAlpha" dx="4" dy="4" result="o"/>
+                <feFlood style="flood-color: var(--ink)"/>
+                <feComposite in2="o" operator="in" result="s"/>
+                <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <!-- hearts that float up when patted -->
+            <g class="hearts" fill="#c9665c" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+              <path class="h1" d="M180 16 c-4 -8 -16 -6 -14 4 c1 6 14 14 14 14 c0 0 13 -8 14 -14 c2 -10 -10 -12 -14 -4z"/>
+              <path class="h2" d="M214 30 c-3 -6 -12 -4 -10 3 c1 4 10 10 10 10 c0 0 9 -6 10 -10 c2 -7 -7 -9 -10 -3z"/>
+              <path class="h3" d="M150 34 c-3 -6 -11 -4 -10 3 c1 4 10 9 10 9 c0 0 9 -5 10 -9 c1 -7 -7 -9 -10 -3z"/>
+            </g>
+            <g class="dog" transform="translate(0 10)">
+              <g class="dog-tail">
+                <path d="M46 70 q-18 -6 -24 -26" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round"/>
+                <path d="M46 70 q-18 -6 -24 -26" fill="none" stroke="#b5652f" stroke-width="7" stroke-linecap="round"/>
+              </g>
+              <rect x="56" y="86" width="15" height="30" rx="6" fill="#9a5226" stroke="var(--ink)" stroke-width="3.5"/>
+              <rect x="76" y="86" width="15" height="30" rx="6" fill="#b5652f" stroke="var(--ink)" stroke-width="3.5"/>
+              <rect x="148" y="86" width="15" height="30" rx="6" fill="#9a5226" stroke="var(--ink)" stroke-width="3.5"/>
+              <rect x="168" y="86" width="15" height="30" rx="6" fill="#b5652f" stroke="var(--ink)" stroke-width="3.5"/>
+              <g filter="url(#hs-dog2)">
+                <rect x="40" y="54" width="156" height="46" rx="23" fill="#b5652f" stroke="var(--ink)" stroke-width="4"/>
+              </g>
+              <path d="M150 92 q20 4 34 -8" fill="none" stroke="#e8a46a" stroke-width="9" stroke-linecap="round"/>
+              <path d="M70 62 q30 -6 60 0" fill="none" stroke="#d7864b" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+              <path d="M172 52 q6 22 -2 46" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/>
+              <path d="M172 52 q6 22 -2 46" fill="none" stroke="#c9665c" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="176" cy="96" r="7" fill="#d6ac46" stroke="var(--ink)" stroke-width="3"/>
+              <text x="176" y="99.5" text-anchor="middle" font-size="9" font-weight="900" fill="#111" font-family="Archivo, sans-serif">C</text>
+              <g class="dog-head">
+                <ellipse cx="190" cy="48" rx="24" ry="22" fill="#b5652f" stroke="var(--ink)" stroke-width="4"/>
+                <path d="M200 40 h22 q14 0 14 12 q0 12 -14 12 h-24 z" fill="#c9773d" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+                <ellipse cx="233" cy="47" rx="6" ry="5" fill="#111"/>
+                <circle cx="231" cy="45.5" r="1.6" fill="#fff"/>
+                <path class="mouth-closed" d="M214 58 q6 4 12 0" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+                <g class="happy-mouth">
+                  <path d="M212 57 q8 12 18 0 z" fill="#c2304f" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M218 62 q4 9 9 0" fill="#e9a79f" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+                </g>
+                <g class="eye-open"><circle cx="196" cy="38" r="4.5" fill="#111"/><circle cx="197.5" cy="36.5" r="1.6" fill="#fff"/></g>
+                <path class="eye-happy" d="M190 40 q6 -8 12 0" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M190 30 q6 -4 12 0" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+                <circle class="blush" cx="206" cy="52" r="4" fill="#c9665c" opacity=".5"/>
+                <path class="dog-ear" d="M180 32 q-16 2 -16 22 q0 14 10 16 q10 -2 12 -16 q2 -14 -6 -22z" fill="#7c3f1c" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </svg>
+            </button>
+          </div>
+        </div>
+
+        <aside class="warning" role="note">
+          <span class="warning-icon" aria-hidden="true">!</span>
+          <p><strong>This count is only an estimate, not the official total.</strong>
+            It only includes students who chose to sign in here. Last time, that was about half of the players. Use it as a reference point: the real number could be higher or lower, so the final guess is your call.</p>
+        </aside>
+
+        <section class="box official" id="official-box" hidden aria-labelledby="official-num">
+          <div class="box-head"><span>Official answer</span><span>Released</span></div>
+          <p class="official-line"><span class="official-num" id="official-num">–</span>
+            <span class="official-label">students answered Participation Guess&nbsp;2. This is the official number.</span></p>
+        </section>
+
+        <!-- After tracking stops -->
+        <section class="box stopped" id="view-stopped" hidden>
+          <div class="box-head"><span>Tracking has stopped</span><span>11:59:59 p.m. IST · Sun 13 Dec</span></div>
+          <p class="stopped-title">Tracking has stopped. Sign-ins are closed.</p>
+          <p><strong>The number above is not the official count.</strong> It only shows students who chose to sign in here, so the real total could be higher or lower. For the actual answer, check the <strong>official TDS course channels</strong> (Discourse and course announcements) once the results are out.</p>
+          <p>The question in the bot has closed too. Thanks to everyone who took part!</p>
+        </section>
+
+        <!-- Signed out -->
+        <section class="box signin" id="view-login" hidden>
+          <div class="box-head"><span>Add yourself</span></div>
+          <p class="signin-text">Answered in Telegram? Sign in with your <strong id="domain-label">@ds.study.iitm.ac.in</strong> account to be counted.</p>
+          <div class="signin-row">
+            <div id="gsi-button" class="gsi"></div>
+            <div class="bubble" role="note">
+              <strong>Hold up!</strong> Only sign in if you&rsquo;ve <em>already</em> answered the question in the <a href="https://t.me/tdsiitmbot" target="_blank" rel="noopener">Telegram bot</a>.
+            </div>
+          </div>
+          <p class="error" id="login-error" role="alert" hidden></p>
+          <p class="fine">Student accounts only. Emails are never stored, just a one-way code, so nobody counts twice. This is a new count: signing in for Part&nbsp;I doesn&rsquo;t count here.</p>
+        </section>
+
+        <!-- Signed in -->
+        <section class="grid2" id="view-app" hidden>
+          <div class="box status">
+            <div class="box-head"><span>You</span></div>
+            <p class="status-text" id="status-text">Loading…</p>
+            <button class="primary" id="toggle" disabled>…</button>
+            <p class="fine">Count yourself only after sending your answer to the bot.</p>
+            <p class="error" id="app-error" role="alert" hidden></p>
+          </div>
+          <div class="box deadline">
+            <div class="box-head"><span>Tracking stops in</span></div>
+            <div class="clock" id="clock">
+              <div><span id="d">0</span><small>days</small></div>
+              <div><span id="h">00</span><small>hrs</small></div>
+              <div><span id="m">00</span><small>min</small></div>
+              <div><span id="s">00</span><small>sec</small></div>
+            </div>
+            <p class="fine">Tracking runs until the question closes, 11:59:59 p.m. IST on Sunday.</p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="col-side">
+        <section class="box checkpoint" id="checkpoint-box">
+          <div class="box-head"><span>The Saturday checkpoint</span><span id="cp-when">Sat 12 Dec</span></div>
+          <h2 class="ribbon"><span>The checkpoint</span></h2>
+          <div id="cp-body">
+            <p>At the end of Saturday 12 December, 24 hours before the deadline, the course will announce exactly how many students have answered so far.</p>
+            <p>Come back then. This card will put that official number next to what this tracker had counted at the same moment, so you can see what share of players sign in here.</p>
+          </div>
+        </section>
+
+        <section class="box reminder">
+          <h2 class="reminder-title">Kind<br><span>Reminder</span></h2>
+          <ol class="lessons">
+            <li><strong>Ask who is missing.</strong> A tracker only counts people who choose to sign in. Last time that was about half.</li>
+            <li><strong>Predict the deadline, not now.</strong> The count keeps rising until midnight. Last time, 216 students answered for the first time on the final day.</li>
+            <li><strong>Make your own guess.</strong> Copied guesses make the same mistake together. Different guesses cancel out each other&rsquo;s errors.</li>
+          </ol>
+          <p class="fine">From the course&rsquo;s write-up of Part&nbsp;I: <a href="https://files.s-anand.net/pages/tds-2026-09-p2-participation-forecast/" target="_blank" rel="noopener">606: The Participation Guess, explained</a>.</p>
+        </section>
+
+        <section class="box share" id="share">
+          <div class="box-head"><span>Spread the word</span></div>
+          <h2 class="section-title">Spread the word!</h2>
+          <p>The more students sign in here, the closer this count gets to the real number, and the better everyone&rsquo;s guess can be. That includes yours.</p>
+          <div class="share-row">
+            <button class="primary" id="share-native" type="button">Share this page</button>
+            <a class="ghost share-btn" id="share-wa" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="ghost share-btn" id="share-tg" target="_blank" rel="noopener">Telegram</a>
+            <button class="ghost" id="share-copy" type="button">Copy link</button>
+          </div>
+          <p class="fine share-status" id="share-status" role="status" aria-live="polite"></p>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Lessons from Part I, as medallions -->
+    <section class="box medals-box">
+      <h2 class="ribbon ribbon-wide"><span>The little numbers of Part I</span></h2>
+      <ul class="medals">
+        <li><span class="medal">606</span><span class="medal-cap">students answered Participation Guess&nbsp;1</span></li>
+        <li><span class="medal">401</span><span class="medal-cap">was the median guess, 34% too low</span></li>
+        <li><span class="medal">0</span><span class="medal-cap">exact guesses. The closest was 600, by 14 students</span></li>
+        <li><span class="medal">~47%</span><span class="medal-cap">of players were counted by the Part&nbsp;I tracker</span></li>
+        <li><span class="medal">216</span><span class="medal-cap">answered for the first time on the last day</span></li>
+        <li><span class="medal medal-sm">~1,200</span><span class="medal-cap">students were registered, a number shared on Discourse</span></li>
+        <li><span class="medal">57%</span><span class="medal-cap">of final guesses were below the count when they were sent</span></li>
+        <li><span class="medal medal-q">?</span><span class="medal-cap">This time: your call</span></li>
+      </ul>
+      <p class="fine medals-src">Figures from the course&rsquo;s <a href="https://files.s-anand.net/pages/tds-2026-09-p2-participation-forecast/" target="_blank" rel="noopener">Part&nbsp;I write-up</a>.</p>
+    </section>
+
+    <section class="box chart-box" id="chart-box" hidden>
+      <div class="box-head"><span>Sign-ins over time</span><span>Times in IST</span></div>
+      <h2 class="section-title">When are people signing in?</h2>
+      <p class="chart-summary" id="chart-summary"></p>
+      <div class="chart-wrap">
+        <div class="chart" id="chart"></div>
+        <div class="chart-yaxis" id="chart-yaxis" aria-hidden="true" hidden></div>
+      </div>
+      <div class="chart-foot">
+        <div class="heat-legend" aria-hidden="true"><span>Quiet</span><i class="heat-1"></i><i class="heat-2"></i><i class="heat-3"></i><i class="heat-4"></i><i class="heat-5"></i><span>Busy</span></div>
+        <p class="fine chart-scroll-hint" id="chart-scroll-hint" hidden>Swipe the chart sideways to see earlier days.</p>
+      </div>
+      <h3 class="tod-title">By time of day</h3>
+      <ul class="tod" id="chart-tod" hidden></ul>
+      <details class="chart-table">
+        <summary>Show as a table</summary>
+        <table>
+          <thead><tr><th scope="col">Block (IST)</th><th scope="col">Sign-ins</th></tr></thead>
+          <tbody id="chart-rows"></tbody>
+        </table>
+      </details>
+    </section>
+  </main>
+
+  <!-- Carlos the site doggo: thank-you after each sign-in -->
+  <div class="doggo-backdrop" id="doggo" hidden>
+    <div class="box doggo-card" role="dialog" aria-modal="true" aria-labelledby="doggo-text">
+      <div class="doggo-stage" aria-hidden="true">
+        <div class="yip">Yip!</div>
+        <svg class="carlos" viewBox="0 0 240 140">
+          <defs>
+            <filter id="hs-dog" x="-20%" y="-20%" width="150%" height="150%">
+              <feOffset in="SourceAlpha" dx="4" dy="4" result="o"/>
+              <feFlood style="flood-color: var(--ink)"/>
+              <feComposite in2="o" operator="in" result="s"/>
+              <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <ellipse class="dog-shadow" cx="120" cy="130" rx="86" ry="6" fill="var(--ink)" opacity=".15"/>
+          <g class="dog">
+            <!-- tail -->
+            <g class="dog-tail">
+              <path d="M46 70 q-18 -6 -24 -26" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round"/>
+              <path d="M46 70 q-18 -6 -24 -26" fill="none" stroke="#b5652f" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <!-- back legs -->
+            <rect x="56" y="86" width="15" height="30" rx="6" fill="#9a5226" stroke="var(--ink)" stroke-width="3.5"/>
+            <rect x="76" y="86" width="15" height="30" rx="6" fill="#b5652f" stroke="var(--ink)" stroke-width="3.5"/>
+            <!-- front legs -->
+            <rect x="148" y="86" width="15" height="30" rx="6" fill="#9a5226" stroke="var(--ink)" stroke-width="3.5"/>
+            <rect x="168" y="86" width="15" height="30" rx="6" fill="#b5652f" stroke="var(--ink)" stroke-width="3.5"/>
+            <path d="M58 114 h11 M78 114 h11 M150 114 h11 M170 114 h11" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+            <!-- long sausage body -->
+            <g filter="url(#hs-dog)">
+              <rect x="40" y="54" width="156" height="46" rx="23" fill="#b5652f" stroke="var(--ink)" stroke-width="4"/>
+            </g>
+            <path d="M150 92 q20 4 34 -8" fill="none" stroke="#e8a46a" stroke-width="9" stroke-linecap="round"/>
+            <path d="M70 62 q30 -6 60 0" fill="none" stroke="#d7864b" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+            <!-- collar + tag -->
+            <path d="M172 52 q6 22 -2 46" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M172 52 q6 22 -2 46" fill="none" stroke="#c9665c" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="176" cy="96" r="7" fill="#d6ac46" stroke="var(--ink)" stroke-width="3"/>
+            <text x="176" y="99.5" text-anchor="middle" font-size="9" font-weight="900" fill="#111" font-family="Archivo, sans-serif">C</text>
+            <!-- head -->
+            <g class="dog-head">
+              <ellipse cx="190" cy="48" rx="24" ry="22" fill="#b5652f" stroke="var(--ink)" stroke-width="4"/>
+              <!-- long snout -->
+              <path d="M200 40 h22 q14 0 14 12 q0 12 -14 12 h-24 z" fill="#c9773d" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+              <ellipse cx="233" cy="47" rx="6" ry="5" fill="#111"/>
+              <circle cx="231" cy="45.5" r="1.6" fill="#fff"/>
+              <!-- mouth: closed, and open for the yip -->
+              <path class="mouth-closed" d="M214 58 q6 4 12 0" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+              <path class="mouth-open" d="M212 57 q8 12 18 0 z" fill="#c2304f" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+              <!-- eye -->
+              <circle cx="196" cy="38" r="4.5" fill="#111"/>
+              <circle cx="197.5" cy="36.5" r="1.6" fill="#fff"/>
+              <path d="M190 30 q6 -4 12 0" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="206" cy="52" r="4" fill="#c9665c" opacity=".5"/>
+              <!-- floppy ear -->
+              <path class="dog-ear" d="M180 32 q-16 2 -16 22 q0 14 10 16 q10 -2 12 -16 q2 -14 -6 -22z" fill="#7c3f1c" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <p class="doggo-text" id="doggo-text"><strong>Carlos the site doggo</strong> says thank you for contributing!</p>
+      <button class="primary" id="doggo-close" type="button">Aww, you&rsquo;re welcome</button>
+    </div>
+  </div>
+  <div class="banner" id="banner">Tracking stops at 11:59:59 p.m. IST · Sunday 13 December</div>
+  <footer>
+    <p><strong>Disclaimer.</strong> This is an unofficial, student-made site for the TDS Project&nbsp;2 assignment only. It is not affiliated with, endorsed by, or run by IIT Madras or the TDS course team.</p>
+    <p>Signing in only checks that you have an IITM BS student account. We don&rsquo;t collect or keep your name, email, or any other Google account data. The only things saved are an anonymous one-way code, so nobody is counted twice, and the time you were counted. Counts are self-reported and may not match official numbers.</p>
+    <p><a href="/privacy">Privacy &amp; terms</a> · <a href="https://t.me/tdsiitmbot" target="_blank" rel="noopener">Telegram bot</a></p>
+    <p class="nap-wrap">
+      <span class="nap" tabindex="0" aria-label="A tiny Carlos, napping">
+        <svg viewBox="0 0 120 52" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 40 q-14 -2 -12 -14 q2 -6 8 -4"/>
+            <path d="M20 46 h66 q14 0 14 -10 q0 -12 -14 -12 h-56 q-12 0 -12 12 q0 10 12 10"/>
+            <path d="M86 26 q4 -10 14 -10 q10 0 12 10 q10 2 8 10 q-2 6 -12 6 h-10"/>
+            <path d="M98 18 q-8 2 -8 12 q0 8 6 8 q5 -1 6 -8"/>
+            <path d="M104 30 q3 2 6 0"/>
+            <circle cx="118" cy="34" r="1.5" fill="currentColor"/>
+            <path d="M84 46 q6 -4 16 -2 M30 46 q6 -4 14 -2"/>
+          </g>
+          <g class="zzz" fill="currentColor" font-family="Archivo, sans-serif" font-weight="800">
+            <text x="104" y="10" font-size="9">z</text><text x="112" y="5" font-size="7">z</text>
+          </g>
+        </svg>
+        <span class="nap-tip">shh&hellip; Carlos is napping</span>
+      </span>
+    </p>
+  </footer>
+</body>
+</html>
