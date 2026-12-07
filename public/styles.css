@@ -608,3 +608,22 @@ body.is-stopped .cta-signin { display: none; }
   .treat-wrap.fed .bone-in { animation: none; }
   .treat-wrap.fed .dog-head, .treat-wrap.fed .dog, .treat-wrap:hover .dog-head { animation: none; }
 }
+
+/* Copying is made harder (no selecting, copying, dragging or long-press menus on the page).
+   This can't stop screenshots or someone typing the number out; it only removes the easy copy. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img, svg { -webkit-user-drag: none; }
+@media print { body > * { display: none !important; } body::after { content: "Printing is turned off on this page."; display: block; padding: 40px; font: 18px sans-serif; } }
+
+/* Count hidden until you're signed in and counted */
+.lock-hero { margin: 4px 0 24px; padding: 22px 24px; border: 2px solid var(--ink); border-radius: 22px; background: var(--card); box-shadow: 6px 6px 0 var(--yellow); max-width: 34em; }
+.lock-big { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font-family: var(--display); font-weight: 900; font-size: clamp(26px, 4.4vw, 40px); line-height: 1.05; letter-spacing: -.02em; }
+.lock-icon { flex: none; width: 1em; height: 1em; fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; }
+.lock-sub { margin: 0 0 12px; }
+.lock-why summary { cursor: pointer; font-weight: 700; }
+.lock-why p { margin: 10px 0 0; font-size: 15px; }
+body.is-locked .hero .count-line, body.is-locked .hero-squiggle, body.is-locked #updated { display: none; }
+.lock-msg { display: none; }
+body.is-locked #chart-box > :not(.label):not(.title):not(.lock-msg) { display: none !important; }
+body.is-locked.cp-passed #checkpoint-box > :not(.label):not(.title):not(.lock-msg) { display: none !important; }
+body.is-locked #chart-box .lock-msg, body.is-locked.cp-passed #checkpoint-box .lock-msg { display: block; font-weight: 600; }

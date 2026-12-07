@@ -372,8 +372,19 @@ app.get('/api/me', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// The count is only for students who are in it: signed in and counted. (In Part 1 many people
+// used the count without ever signing in.) Once tracking closes, everyone can see the final count.
+async function canSeeCount(req) {
+  if (deadlinePassed()) return true;
+  const s = verify(req.cookies[COOKIE_NAME]);
+  return Boolean(s && (await store.has(s.sid)));
+}
+const LOCKED = { error: 'Sign in after you answer to see the count.', locked: true };
+
 app.get('/api/count', async (req, res, next) => {
   try {
+    res.set('Cache-Control', 'no-store');
+    if (!(await canSeeCount(req))) return res.status(403).json({ ...LOCKED, now: Date.now() });
     const { count, lastUpdate, lastSignIn } = await cachedStats();
     res.set('Cache-Control', 'no-store');
     res.json({ count, lastUpdate, lastSignIn, now: Date.now(), deadlinePassed: deadlinePassed(),
@@ -389,7 +400,7 @@ app.post('/api/answered', requireAuth, async (req, res, next) => {
     else await store.remove(req.session.sid);
     clearCountCache();
     const { count } = await store.stats();
-    res.json({ answered, count });
+    res.json(answered ? { answered, count } : { answered }); // undoing hides the count again
   } catch (e) { next(e); }
 });
 
@@ -401,8 +412,9 @@ app.get('/api/pace', (req, res) => {
 
 app.get('/api/history', async (req, res, next) => {
   try {
-    if (!CHART.enabled) return res.json({ enabled: false, blocks: [] });
     res.set('Cache-Control', 'no-store');
+    if (!(await canSeeCount(req))) return res.status(403).json(LOCKED);
+    if (!CHART.enabled) return res.json({ enabled: false, blocks: [] });
     res.json(await chartSeries());
   } catch (e) { next(e); }
 });

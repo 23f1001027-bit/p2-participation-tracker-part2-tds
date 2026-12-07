@@ -13,6 +13,18 @@ function syncClock(serverNow, sentAt) {
 }
 
 const $ = (id) => document.getElementById(id);
+
+// Make copying harder: no copy/cut, no dragging text or images, no right-click menu (links keep theirs,
+// so they can still be opened in a new tab). Screenshots can't be blocked by any website.
+(function noCopy() {
+  const stop = (e) => e.preventDefault();
+  ['copy', 'cut', 'dragstart', 'selectstart'].forEach((t) => document.addEventListener(t, stop));
+  document.addEventListener('contextmenu', (e) => { if (!(e.target.closest && e.target.closest('a[href]'))) e.preventDefault(); });
+  document.addEventListener('keydown', (e) => {
+    const k = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (k === 'c' || k === 'x' || k === 'a' || k === 'p' || k === 's')) e.preventDefault();
+  });
+})();
 let config = null;
 let me = null;
 let shownCount = null;
@@ -96,6 +108,7 @@ $('logout').addEventListener('click', async () => {
   try { localStorage.removeItem('p2t_first_name'); } catch {}
   if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
   await loadMe();
+  refreshCount();
 });
 
 // ---------- Counter (public) ----------
@@ -168,11 +181,57 @@ function renderOfficial(answer) {
   $('official-box').hidden = false;
 }
 
+// ---------- Locked until you're signed in and counted ----------
+// The server decides (it sends no numbers to anyone else); this only switches the page over.
+let locked = null;
+const cpBodyStart = $('cp-body').innerHTML;
+function setLocked(on) {
+  const cpPassed = config && config.checkpoint && nowMs() >= new Date(config.checkpoint).getTime() + 1000;
+  document.body.classList.toggle('cp-passed', Boolean(cpPassed));
+  if (on) {
+    const signedInNotCounted = me && me.loggedIn && !me.answered;
+    $('lock-title').textContent = signedInNotCounted ? 'You\'re not counted, so the count is hidden' : 'Sign in to see the count';
+    $('lock-sub').innerHTML = signedInNotCounted
+      ? 'Press <strong>I&rsquo;ve answered in the bot</strong> below once you&rsquo;ve sent your answer, and the count appears.'
+      : 'The count is only for students who are in it. Sign in with your DS account once you&rsquo;ve answered, and you&rsquo;ll see it for as long as you stay signed in.';
+    $('cta-text').textContent = signedInNotCounted ? 'Answered? Get counted' : 'Answered? Sign in to see it';
+  } else {
+    $('cta-text').textContent = 'Answered? Get counted';
+  }
+  if (on === locked) return;
+  locked = on;
+  document.body.classList.toggle('is-locked', on);
+  $('lock-hero').hidden = !on;
+  $('live-badge').hidden = on || trackingStopped();
+  if (on) {
+    // Drop every number that was on screen (e.g. after signing out or undoing).
+    shownCount = null;
+    $('count').textContent = '–';
+    $('updated').innerHTML = '&nbsp;';
+    cpRendered = '';
+    $('cp-body').innerHTML = cpBodyStart;
+    lastCheckpoint = null;
+    renderPace();
+    chartData = null;
+    $('chart').innerHTML = '';
+    $('chart-yaxis').innerHTML = '';
+    $('chart-summary').textContent = '';
+  } else {
+    loadChart();
+  }
+}
+
 async function refreshCount() {
   try {
     const sentAt = Date.now();
-    const { count, lastUpdate, lastSignIn, now, deadlinePassed, checkpoint, officialAnswer } = await api('/api/count');
+    let r;
+    try { r = await api('/api/count'); } catch (e) {
+      if (e.status === 403) setLocked(true);
+      return;
+    }
+    const { count, lastUpdate, lastSignIn, now, deadlinePassed, checkpoint, officialAnswer } = r;
     syncClock(now, sentAt);
+    setLocked(false);
     animateCount(count);
     const stopped = deadlinePassed || trackingStopped();
     $('updated').textContent = stampText(lastUpdate, lastSignIn, stopped);
@@ -209,7 +268,7 @@ $('toggle').addEventListener('click', async () => {
   try {
     const r = await api('/api/answered', { method: 'POST', body: JSON.stringify({ answered: !me.answered }) });
     me.answered = r.answered;
-    animateCount(r.count);
+    if (typeof r.count === 'number') animateCount(r.count);
     refreshCount();
     setTimeout(loadChart, 800);
   } catch (e) {
@@ -262,8 +321,8 @@ async function boot() {
   config = await api('/api/config');
   syncClock(config.now, sentAt);
   $('domain-label').textContent = '@' + config.domain;
-  loadChart();
-  await Promise.all([loadMe(), refreshCount()]);
+  await loadMe();
+  await refreshCount();
 }
 
 let stoppedShown = false;
@@ -288,7 +347,7 @@ boot().catch(() => {
 (function setupShare() {
   const url = location.origin + '/';
   const text = 'Participation Guess 2 is live! How many of us will answer this time? '
-    + 'See the live count, and add yourself once you\'ve answered in the bot (IITM BS students only):';
+    + 'Answer in the bot, then sign in to get counted and see the live count (IITM BS students only):';
   $('share-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url);
   $('share-tg').href = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
 
@@ -545,6 +604,7 @@ function renderChart() {
 }
 
 async function loadChart() {
+  if (locked) return;
   try {
     const data = await api('/api/history');
     if (!data.enabled) { $('chart-box').hidden = true; return; }

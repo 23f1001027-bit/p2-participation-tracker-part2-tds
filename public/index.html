@@ -56,8 +56,17 @@
           <span class="count-label"><span id="count-noun">students have</span> signed in here after answering Participation Guess&nbsp;2</span></p>
         <svg class="squiggle hero-squiggle" aria-hidden="true"><use href="#squiggle"/></svg>
         <p class="stamp" id="updated">&nbsp;</p>
+        <div class="lock-hero" id="lock-hero" hidden>
+          <p class="lock-big"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span id="lock-title">Sign in to see the count</span></p>
+          <p class="lock-sub" id="lock-sub">The count is only for students who are in it. Sign in with your DS account once you&rsquo;ve answered, and you&rsquo;ll see it for as long as you stay signed in.</p>
+          <details class="lock-why" open>
+            <summary>Why is it hidden?</summary>
+            <p>In Part&nbsp;1, many people checked the count to make their guess but never signed in, so it only showed a little over half of the players. Showing it only to people who are counted should make it closer to the real number.</p>
+            <p>Signing out hides it again. Copying is turned off for the same reason, so please don&rsquo;t pass the number on. Everyone can see the final count once the question closes.</p>
+          </details>
+        </div>
         <div class="hero-cta">
-          <a class="pill pill-yellow cta-signin" href="#you">Answered? Get counted <span aria-hidden="true">↓</span></a>
+          <a class="pill pill-yellow cta-signin" href="#you"><span id="cta-text">Answered? Get counted</span> <span aria-hidden="true">↓</span></a>
           <a class="pill pill-line" href="https://t.me/tdsiitmbot" target="_blank" rel="noopener">Answer in the bot <span aria-hidden="true">→</span></a>
         </div>
         <ul class="hero-dates">
@@ -175,7 +184,7 @@
       <section class="sec signin" id="view-login" hidden>
         <p class="label">Add yourself</p>
         <h2 class="title">Answered? <em>Get counted.</em></h2>
-        <p class="signin-text">Sign in with your <strong id="domain-label">@ds.study.iitm.ac.in</strong> account to be added to the count.</p>
+        <p class="signin-text">Sign in with your <strong id="domain-label">@ds.study.iitm.ac.in</strong> account to be added to the count. Then you can see the count too.</p>
         <div class="signin-row">
           <div id="gsi-button" class="gsi"></div>
           <p class="bubble" role="note"><strong>Hold up!</strong> Only sign in if you&rsquo;ve <em>already</em> answered the question in the <a href="https://t.me/tdsiitmbot" target="_blank" rel="noopener">Telegram bot</a>.</p>
@@ -218,6 +227,7 @@
       <section class="sec checkpoint" id="checkpoint-box">
         <p class="label">The Saturday checkpoint</p>
         <h2 class="title">One official number, <em>a day early.</em></h2>
+        <p class="lock-msg">Sign in after you answer to see how this tracker compares with the official number.</p>
         <div id="cp-body">
           <p>At the end of Saturday 12 December, 24 hours before the deadline, the course will announce exactly how many students have answered so far.</p>
           <p>Come back then. This section will put that official number next to what this tracker had counted at the same moment, so you can see what share of players sign in here.</p>
@@ -251,6 +261,7 @@
       <section class="sec chart-box" id="chart-box">
         <p class="label label-row"><span>Activity</span><span class="label-muted">Times in IST</span></p>
         <h2 class="title">When are people <em>signing in?</em></h2>
+        <p class="lock-msg">Sign in after you answer to see when people are signing in.</p>
         <p class="chart-summary" id="chart-summary"></p>
         <p class="chart-empty" id="chart-empty" hidden>The first bar appears with the first sign-in. Check back soon.</p>
         <div class="chart-wrap" id="chart-wrap">
