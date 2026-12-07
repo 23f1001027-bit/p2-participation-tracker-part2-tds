@@ -1,4 +1,16 @@
 'use strict';
+// Part 1 pace data and the latest checkpoint info (used by renderPace, further down)
+let pace = null;
+let lastCheckpoint = null;
+// Time comes from the server, not this device: a wrong (or deliberately changed) clock on a phone
+// or laptop can't move the countdown, the closing moment or the Part 1 pace numbers.
+let clockSkew = 0;
+function nowMs() { return Date.now() + clockSkew; }
+function syncClock(serverNow, sentAt) {
+  const back = Date.now();
+  if (typeof serverNow !== 'number' || !Number.isFinite(serverNow) || back - sentAt > 5000) return;
+  clockSkew = serverNow - (sentAt + back) / 2;
+}
 
 const $ = (id) => document.getElementById(id);
 let config = null;
@@ -73,8 +85,10 @@ async function onCredential(response) {
   }
 }
 
+// The deadline is the last second that counts (11:59:59 p.m.), so tracking closes a second later.
+function closeAt() { return new Date(config.deadline).getTime() + 1000; }
 function trackingStopped() {
-  return config && Date.now() >= new Date(config.deadline).getTime();
+  return config && nowMs() >= closeAt();
 }
 
 $('logout').addEventListener('click', async () => {
@@ -145,11 +159,15 @@ function renderOfficial(answer) {
 
 async function refreshCount() {
   try {
-    const { count, lastSignIn, deadlinePassed, checkpoint, officialAnswer } = await api('/api/count');
+    const sentAt = Date.now();
+    const { count, lastSignIn, now, deadlinePassed, checkpoint, officialAnswer } = await api('/api/count');
+    syncClock(now, sentAt);
     animateCount(count);
     const stopped = deadlinePassed || trackingStopped();
     $('updated').textContent = stampText(lastSignIn, stopped);
     renderCheckpoint(checkpoint, count, stopped);
+    lastCheckpoint = checkpoint;
+    renderPace();
     renderOfficial(officialAnswer);
   } catch (e) { /* keep last value */ }
 }
@@ -167,7 +185,7 @@ function renderStatus() {
     btn.textContent = 'I\'ve answered in the bot';
     btn.className = 'primary';
   }
-  if (Date.now() > new Date(config.deadline).getTime()) {
+  if (trackingStopped()) {
     btn.disabled = true;
     btn.textContent = 'Tracking has stopped';
   }
@@ -192,7 +210,7 @@ $('toggle').addEventListener('click', async () => {
 
 // ---------- Countdown ----------
 function tick() {
-  const left = Math.max(0, new Date(config.deadline).getTime() - Date.now());
+  const left = Math.max(0, closeAt() - nowMs());
   const s = Math.floor(left / 1000);
   $('d').textContent = Math.floor(s / 86400);
   $('h').textContent = String(Math.floor((s % 86400) / 3600)).padStart(2, '0');
@@ -229,7 +247,9 @@ async function loadMe(forceStopped) {
 }
 
 async function boot() {
+  const sentAt = Date.now();
   config = await api('/api/config');
+  syncClock(config.now, sentAt);
   $('domain-label').textContent = '@' + config.domain;
   loadChart();
   await Promise.all([loadMe(), refreshCount()]);
@@ -567,3 +587,139 @@ document.querySelector('.doggo-stage').addEventListener('click', () => {
   btn.addEventListener('click', pat);
   btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pat(); });
 })();
+
+
+// ---------- Part 1 pace ----------
+// The course published when each of Part 1's 606 players first answered. part1-pace.json holds,
+// for every 15 minutes before Part 1's deadline, the share of those players who had already
+// answered. Here that curve is lined up with Part 2's deadline, so it updates as time passes.
+const fmtWhen = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+
+function paceShare(h) {
+  if (!pace) return null;
+  if (h <= 0) return 1;
+  const i = h / pace.stepHours;
+  const a = pace.share;
+  if (i >= a.length - 1) return 0;
+  const lo = Math.floor(i), t = i - lo;
+  return a[lo] + (a[lo + 1] - a[lo]) * t;
+}
+function fmtLeft(h) {
+  const mins = Math.max(0, Math.round(h * 60));
+  if (mins % 60 === 0 && mins >= 120 && mins <= 2880) return `${mins / 60} hours`;
+  const d = Math.floor(mins / 1440), hh = Math.floor((mins % 1440) / 60), mm = mins % 60;
+  if (d) return `${d} day${d === 1 ? '' : 's'} ${hh} h`;
+  if (hh) return `${hh} h ${String(mm).padStart(2, '0')} m`;
+  return `${mm} min`;
+}
+const pctText = (x) => `${Math.round(x * 100)}%`;
+
+function renderPace() {
+  if (!pace || !config) return;
+  try { renderPaceUnsafe(); } catch (e) { $('pace-box').hidden = true; } // never break the rest of the page
+}
+function validPace(d) {
+  const a = d && d.share;
+  return Array.isArray(a) && a.length > 10 && a[0] === 1 && a[a.length - 1] === 0
+    && typeof d.stepHours === 'number' && d.stepHours > 0 && typeof d.durationHours === 'number' && d.durationHours > 0
+    && a.every((v, i) => typeof v === 'number' && v >= 0 && v <= 1 && (i === 0 || v <= a[i - 1]));
+}
+function renderPaceUnsafe() {
+  if (!Number.isFinite(closeAt())) { $('pace-box').hidden = true; return; }
+  const hLeft = (closeAt() - nowMs()) / 3600000;
+  const dur = pace.durationHours;
+  const now = $('pace-now');
+  const s24 = paceShare(24), s3 = paceShare(3), s48 = paceShare(48);
+  if (hLeft <= 0) {
+    now.innerHTML = `<p class="pace-lead">Part&nbsp;2 has closed.</p>
+      <p>For comparison: in Part&nbsp;1, <strong>${pctText(1 - s24)}</strong> of players answered in the final 24 hours, and <strong>${pctText(1 - s3)}</strong> in the last 3 hours.</p>`;
+  } else if (hLeft > dur) {
+    const startsAt = closeAt() - dur * 3600000;
+    now.innerHTML = `<p class="pace-lead">${fmtLeft(hLeft)} left. Part&nbsp;1 lasted only ${Math.round(dur)} hours in all, so the live comparison starts on <strong>${fmtWhen.format(startsAt)} IST</strong>.</p>
+      <ul class="pace-stats">
+        <li><b>${pctText(s48)}</b><span>of Part&nbsp;1&rsquo;s players had answered with 2 days left</span></li>
+        <li><b>${pctText(s24)}</b><span>had answered with 1 day left</span></li>
+        <li><b>${pctText(s3)}</b><span>had answered with 3 hours left</span></li>
+      </ul>`;
+  } else {
+    const sh = paceShare(hLeft);
+    const mult = sh >= 0.1 ? (1 / sh) : null;
+    now.innerHTML = `<p class="pace-big"><b>${pctText(sh)}</b><span>of Part&nbsp;1&rsquo;s players had already answered with <strong>${fmtLeft(hLeft)}</strong> left. The other ${pctText(1 - sh)} answered after that.</span></p>` +
+      (mult ? `<p class="pace-mult">If Part&nbsp;2 followed the same pace, the real number of students who have answered right now would grow about <strong>&times;${mult.toFixed(2)}</strong> by the deadline. (Apply it to the real number, not to the count on this site, which only includes students who signed in.)</p>`
+            : '<p class="pace-mult">So few Part&nbsp;1 players had answered at this point that a multiplier would mean little.</p>');
+  }
+
+  // Applied to the official checkpoint number, once the course announces it
+  const cpLeft = (closeAt() - (new Date(config.checkpoint).getTime() + 1000)) / 3600000;
+  const sCp = paceShare(cpLeft);
+  const cp = lastCheckpoint;
+  const box = $('pace-cp');
+  box.hidden = false;
+  const official = cp && cp.passed ? Number(cp.official) : NaN;
+  if (Number.isInteger(official) && official > 0 && sCp > 0.05) {
+    const est = Math.round(official / sCp / 10) * 10;
+    box.innerHTML = `<p class="label">Applied to Saturday&rsquo;s official count</p>
+      <p class="pace-calc"><b>${official.toLocaleString('en-IN')}</b> <span>&divide;</span> <b>${sCp.toFixed(3)}</b> <span>&asymp;</span> <b class="pace-est">${est.toLocaleString('en-IN')}</b></p>
+      <p>The course&rsquo;s official count with ${fmtLeft(cpLeft)} left, divided by the share of Part&nbsp;1&rsquo;s players who had answered with the same time left. That&rsquo;s roughly where Part&nbsp;2 would end <em>if</em> it followed Part&nbsp;1&rsquo;s pace exactly.</p>
+      <p class="fine">If more people answer early this time (for example, because of the announcement), the real number would be lower than this. If more leave it to the last day, higher. It&rsquo;s one ingredient, not the answer.</p>`;
+  } else {
+    box.innerHTML = `<p class="label">On Saturday</p>
+      <p>The course will announce the official count with ${fmtLeft(cpLeft)} to go. In Part&nbsp;1, <strong>${pctText(sCp)}</strong> of players had answered with that much time left. Once the number is out, this section will show what Part&nbsp;1&rsquo;s pace would make of it.</p>`;
+  }
+  drawPace(hLeft, cpLeft);
+}
+
+function drawPace(hLeft, cpLeft) {
+  const host = $('pace-chart');
+  const maxH = Math.ceil(pace.durationHours / 12) * 12;
+  const W = Math.max(280, host.clientWidth), H = W < 520 ? 210 : 250;
+  const m = { top: 26, right: 14, bottom: 30, left: 40 };
+  const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+  const x = (h) => m.left + (1 - h / maxH) * iw;
+  const y = (v) => m.top + (1 - v) * ih;
+  host.innerHTML = '';
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+    'aria-label': `Line chart: share of Part 1 players who had answered, by time left. ${pctText(paceShare(48))} with 2 days left, ${pctText(paceShare(24))} with 1 day left, ${pctText(paceShare(3))} with 3 hours left.` }, host);
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    svgEl('line', { x1: m.left, x2: W - m.right, y1: y(v), y2: y(v), class: v ? 'c-grid' : 'c-base' }, svg);
+    svgEl('text', { x: m.left - 8, y: y(v) + 4, class: 'c-label', 'text-anchor': 'end' }, svg).textContent = `${v * 100}%`;
+  }
+  for (const [h, t] of [[72, '3 days left'], [48, '2 days'], [24, '1 day'], [0, 'Deadline']]) {
+    if (h > maxH) continue;
+    svgEl('text', { x: x(h), y: H - 8, class: 'c-label', 'text-anchor': h === 0 ? 'end' : 'middle' }, svg).textContent = t;
+  }
+  // checkpoint marker
+  if (cpLeft > 0 && cpLeft < maxH) {
+    svgEl('line', { x1: x(cpLeft), x2: x(cpLeft), y1: m.top - 6, y2: m.top + ih, class: 'pace-cpline' }, svg);
+    svgEl('text', { x: x(cpLeft) - 6, y: m.top - 10, class: 'c-label pace-cplabel', 'text-anchor': 'end' }, svg).textContent = 'Saturday checkpoint';
+  }
+  // Part 1 curve
+  const pts = [];
+  for (let i = Math.min(pace.share.length - 1, Math.round(maxH / pace.stepHours)); i >= 0; i--) {
+    const h = i * pace.stepHours;
+    pts.push(`${x(h).toFixed(1)},${y(pace.share[i] || 0).toFixed(1)}`);
+  }
+  svgEl('path', { d: `M${x(maxH)},${y(0)} L${pts.join(' L')} L${x(0)},${y(0)} Z`, class: 'pace-area' }, svg);
+  svgEl('path', { d: `M${pts.join(' L')}`, class: 'pace-line' }, svg);
+  // "Now" marker
+  if (hLeft > 0 && hLeft <= maxH) {
+    const sh = paceShare(hLeft);
+    svgEl('line', { x1: x(hLeft), x2: x(hLeft), y1: y(sh), y2: y(0), class: 'pace-nowline' }, svg);
+    svgEl('circle', { cx: x(hLeft), cy: y(sh), r: 7, class: 'pace-dot' }, svg);
+    const right = x(hLeft) > W - 120;
+    svgEl('text', { x: x(hLeft) + (right ? -12 : 12), y: y(sh) - 10, class: 'pace-nowlabel', 'text-anchor': right ? 'end' : 'start' }, svg).textContent = `Now · ${pctText(sh)}`;
+  } else if (hLeft > maxH) {
+    svgEl('text', { x: m.left + 8, y: m.top + 14, class: 'pace-nowlabel' }, svg).textContent = `Now: ${fmtLeft(hLeft)} left (off the chart) →`;
+  }
+}
+
+fetch('/api/pace').then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!validPace(d)) { $('pace-box').hidden = true; return; }
+  pace = d;
+  renderPace();
+}).catch(() => { $('pace-box').hidden = true; });
+setInterval(renderPace, 60000);
+if (window.ResizeObserver) {
+  let lastPW = 0;
+  new ResizeObserver((e) => { const w = Math.round(e[0].contentRect.width); if (w !== lastPW) { lastPW = w; renderPace(); } }).observe($('pace-chart'));
+}

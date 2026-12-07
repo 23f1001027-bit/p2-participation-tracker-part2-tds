@@ -10,6 +10,7 @@ Students answer in the Telegram bot, then sign in here with their `@ds.study.iit
 
 ## What's new in Part 2
 
+- **Part 1 pace panel.** Uses the course's published Part 1 data (when each of the 606 players first answered) to show, live, what share of Part 1's players had answered with the same time left as now, and, once `CHECKPOINT_COUNT` is set, what Part 1's pace would make of the official Saturday count. Students can't influence it: it uses no sign-ins or student input, the data ships with the code (`data/part1-pace.json`), is validated at startup and served from memory at `/api/pace`, and the page uses the server's clock, not the device's.
 - **Saturday checkpoint card.** The course announces the real count at the end of Saturday 12 December. Once you set `CHECKPOINT_COUNT`, the card shows that number next to what this tracker had counted at the same moment, and the share of players it caught. It doesn't turn that into a single "estimate", so students still make their own guesses (copied guesses don't cancel out).
 - **Lessons from Part I.** A "Kind reminder" box and a row of medallions with the numbers from the course's write-up (606 answered, 401 median guess, ~47% tracked, and so on).
 - **Official answer by setting.** Set `OFFICIAL_ANSWER` and a yellow box appears under the count, with no code change.
@@ -34,13 +35,14 @@ Students answer in the Telegram bot, then sign in here with their `@ds.study.iit
 | `GET /api/me` | optional | `{ loggedIn, answered }` |
 | `GET /api/count` | none | `{ count, lastSignIn, deadlinePassed, checkpoint, officialAnswer }` |
 | `POST /api/answered` | student | `{ answered: true/false }` |
+| `GET /api/pace` | none | Part 1 pace curve (read-only reference data) |
 | `GET /api/history` | none | Sign-ins per block for the chart |
 
 ## Settings (Render → Environment)
 
 | Variable | Default | What it does |
 |---|---|---|
-| `DEADLINE` | `2026-12-13T23:59:59+05:30` | When tracking stops |
+| `DEADLINE` | `2026-12-13T23:59:59+05:30` | The last second that still counts; tracking closes one second later (midnight) |
 | `CHECKPOINT` | `2026-12-12T23:59:59+05:30` | The moment the course's checkpoint count refers to |
 | `CHECKPOINT_COUNT` | empty | The official checkpoint number, once announced |
 | `OFFICIAL_ANSWER` | empty | The final official number, once released |

@@ -111,10 +111,12 @@ Set these in the web service's **Environment** tab. Saving restarts the site, wh
 
 | When | Set | What the site does |
 |---|---|---|
-| After the course announces the Saturday count | `CHECKPOINT_COUNT` = that number | The checkpoint card shows the official number, what this tracker had counted at that moment, and the share it caught |
+| After the course announces the Saturday count | `CHECKPOINT_COUNT` = that number | The checkpoint card shows the official number, what this tracker had counted at that moment, and the share it caught. The **Part 1 pace** panel also shows what Part 1's pace would make of it |
 | After the final answer is released | `OFFICIAL_ANSWER` = that number | A yellow "Official answer" box appears under the count |
 
 ## Notes
+- **Type numbers only** (e.g. `420` or `1,020`). Anything else is ignored and logged in **Logs**, so a typo can't show a wrong number. Dates must look like `2026-12-13T23:59:59+05:30`.
+- **Tracking includes the whole final second:** `DEADLINE` is the last second that counts, so sign-ins close at exactly midnight.
 - **Free database expiry:** a free database expires 30 days after it's created (around 6 January if you create it now), well after the 13 December deadline. Export anything you want before then.
 - **Staying awake:** the site pings itself every 10 minutes until 2 hours after the deadline, so it doesn't sleep.
 - **Don't change `HASH_SALT`** after people sign in. Everyone would be counted again.

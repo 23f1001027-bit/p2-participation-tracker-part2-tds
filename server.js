@@ -11,12 +11,49 @@ const { OAuth2Client } = require('google-auth-library');
 const PORT = process.env.PORT || 3000;
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 const ALLOWED_DOMAIN = (process.env.ALLOWED_DOMAIN || 'ds.study.iitm.ac.in').toLowerCase();
-const DEADLINE = process.env.DEADLINE || '2026-12-13T23:59:59+05:30';
+// Owner-only settings (Render → Environment). Students can't change any of these.
+// A bad value is logged and ignored, so a typo can't break the site or show nonsense.
+function dateSetting(name, fallback) {
+  const v = process.env[name];
+  if (v && !Number.isNaN(new Date(v).getTime()) && /[+-]\d\d:\d\d$|Z$/.test(v)) return v;
+  if (v) console.error(`[config] ${name}="${v}" is not a full date with a time zone (e.g. ${fallback}). Using ${fallback}.`);
+  return fallback;
+}
+function countSetting(name) {
+  const v = (process.env[name] || '').trim().replace(/,/g, '');
+  if (!v) return null;
+  if (/^\d{1,6}$/.test(v) && Number(v) > 0) return Number(v);
+  console.error(`[config] ${name}="${process.env[name]}" is not a whole number above 0. Ignoring it.`);
+  return null;
+}
+const DEADLINE = dateSetting('DEADLINE', '2026-12-13T23:59:59+05:30');
 // The question's checkpoint: the course team announces the official count at this moment.
-const CHECKPOINT = process.env.CHECKPOINT || '2026-12-12T23:59:59+05:30';
-// Owner-set numbers (Render → Environment). Leave empty until they are announced.
-const CHECKPOINT_COUNT = parseInt(process.env.CHECKPOINT_COUNT || '', 10) || null;
-const OFFICIAL_ANSWER = parseInt(process.env.OFFICIAL_ANSWER || '', 10) || null;
+const CHECKPOINT = dateSetting('CHECKPOINT', '2026-12-12T23:59:59+05:30');
+// Owner-set numbers. Leave empty until they are announced.
+const CHECKPOINT_COUNT = countSetting('CHECKPOINT_COUNT');
+const OFFICIAL_ANSWER = countSetting('OFFICIAL_ANSWER');
+
+// ---------- Part 1 pace (read-only reference data) ----------
+// When each of Part 1's 606 players first answered, from the course's published data, as the
+// share who had answered N hours before the deadline. It ships with the code, is checked once at
+// startup and is served from memory: nothing a student sends can change it. If the file is
+// missing or fails a check, /api/pace answers 404 and the page simply hides that section.
+const PACE = (function loadPace() {
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'part1-pace.json'), 'utf8'));
+    const a = d.share;
+    const ok = Array.isArray(a) && a.length > 10 && a.length < 5000
+      && typeof d.stepHours === 'number' && d.stepHours > 0
+      && typeof d.durationHours === 'number' && d.durationHours > 0
+      && a[0] === 1 && a[a.length - 1] === 0
+      && a.every((v, i) => typeof v === 'number' && v >= 0 && v <= 1 && (i === 0 || v <= a[i - 1]));
+    if (!ok) throw new Error('failed validation');
+    return Object.freeze({ players: d.players, durationHours: d.durationHours, stepHours: d.stepHours, share: Object.freeze(a.slice()), source: d.source });
+  } catch (e) {
+    console.error('[pace] Part 1 pace data unavailable:', e.message);
+    return null;
+  }
+})();
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 const HASH_SALT = process.env.HASH_SALT || '';
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -159,7 +196,7 @@ async function chartSeries() {
   // Sign-ins per block. count_history holds the total after every change, so each
   // step up is one sign-in (undos are steps down and are not counted as activity).
   const rows = await store.history();
-  const deadline = new Date(DEADLINE).getTime();
+  const deadline = CLOSE_AT;
   const now = Date.now();
   const end = Math.min(CHART.end || now, now, deadline);
   // Align blocks to India time (00:00, 06:00, 12:00, 18:00 IST for 6-hour blocks).
@@ -191,7 +228,7 @@ async function chartSeries() {
 // official number the course team announced (once the owner sets CHECKPOINT_COUNT).
 let checkpointCache = null;
 async function checkpointInfo() {
-  const at = new Date(CHECKPOINT).getTime();
+  const at = new Date(CHECKPOINT).getTime() + 1000; // includes the checkpoint's last second
   if (Date.now() < at) return { at: CHECKPOINT, passed: false };
   if (!checkpointCache) {
     const rows = await store.history();
@@ -229,8 +266,11 @@ function requireAuth(req, res, next) {
   req.session = s;
   next();
 }
+// DEADLINE is the last second that still counts (11:59:59 p.m.), so tracking closes one
+// second later, at midnight: every moment of that final second is still accepted.
+const CLOSE_AT = new Date(DEADLINE).getTime() + 1000;
 function deadlinePassed() {
-  return Date.now() > new Date(DEADLINE).getTime();
+  return Date.now() >= CLOSE_AT;
 }
 
 // ---------- App ----------
@@ -272,14 +312,15 @@ app.use((req, res, next) => {
 let storeReady = false;
 app.use((req, res, next) => {
   if (storeReady) return next();
-  const needsDb = (req.path.startsWith('/api/') && req.path !== '/api/config') || req.path.startsWith('/auth/');
+  const needsDb = (req.path.startsWith('/api/') && req.path !== '/api/config' && req.path !== '/api/pace') || req.path.startsWith('/auth/');
   if (!needsDb) return next();
   res.set('Retry-After', '5');
   res.status(503).json({ error: 'The tracker is starting up. Try again in a few seconds.' });
 });
 
 app.get('/api/config', (req, res) => {
-  res.json({ clientId: GOOGLE_CLIENT_ID, domain: ALLOWED_DOMAIN, deadline: DEADLINE, checkpoint: CHECKPOINT });
+  res.set('Cache-Control', 'no-store');
+  res.json({ clientId: GOOGLE_CLIENT_ID, domain: ALLOWED_DOMAIN, deadline: DEADLINE, checkpoint: CHECKPOINT, now: Date.now() });
 });
 
 app.post('/auth/google', async (req, res, next) => { try {
@@ -335,7 +376,7 @@ app.get('/api/count', async (req, res, next) => {
   try {
     const { count, lastUpdate, lastSignIn } = await cachedStats();
     res.set('Cache-Control', 'no-store');
-    res.json({ count, lastUpdate, lastSignIn, deadlinePassed: deadlinePassed(),
+    res.json({ count, lastUpdate, lastSignIn, now: Date.now(), deadlinePassed: deadlinePassed(),
       checkpoint: await checkpointInfo(), officialAnswer: OFFICIAL_ANSWER });
   } catch (e) { next(e); }
 });
@@ -350,6 +391,12 @@ app.post('/api/answered', requireAuth, async (req, res, next) => {
     const { count } = await store.stats();
     res.json({ answered, count });
   } catch (e) { next(e); }
+});
+
+app.get('/api/pace', (req, res) => {
+  if (!PACE) return res.status(404).json({ error: 'Not available' });
+  res.set('Cache-Control', 'public, max-age=600');
+  res.json(PACE);
 });
 
 app.get('/api/history', async (req, res, next) => {

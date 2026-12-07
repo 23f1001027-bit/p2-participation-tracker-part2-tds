@@ -29,6 +29,7 @@
     <nav class="nav" aria-label="Sections">
       <a href="#count-sec">Count</a>
       <a href="#checkpoint-box">Checkpoint</a>
+      <a href="#pace-box">Pace</a>
       <a href="#chart-box">Activity</a>
       <a href="#lessons">Part&nbsp;1</a>
     </nav>
@@ -209,6 +210,29 @@
           <p>At the end of Saturday 12 December, 24 hours before the deadline, the course will announce exactly how many students have answered so far.</p>
           <p>Come back then. This section will put that official number next to what this tracker had counted at the same moment, so you can see what share of players sign in here.</p>
         </div>
+      </section>
+
+      <!-- ======== Part 1 pace ======== -->
+      <section class="sec pace" id="pace-box">
+        <p class="label label-row"><span>Part&nbsp;1 pace</span><span class="live pace-live"><i></i>Updates every minute</span></p>
+        <h2 class="title">How much is <em>still to come?</em></h2>
+        <p class="pace-intro">Last time, most players didn&rsquo;t answer early. This uses the course&rsquo;s published Part&nbsp;1 data to show what share of Part&nbsp;1&rsquo;s players had already answered with the same amount of time left as right now.</p>
+        <div class="pace-now" id="pace-now" aria-live="polite"></div>
+        <figure class="pace-fig">
+          <div class="pace-chart" id="pace-chart"></div>
+          <figcaption class="fine">Share of Part&nbsp;1&rsquo;s 606 players who had answered, by time left before the deadline. The dot is where Part&nbsp;2 is right now.</figcaption>
+        </figure>
+        <div class="pace-cp" id="pace-cp" hidden></div>
+        <aside class="pace-note" role="note">
+          <p class="pace-note-title">Read this before using it</p>
+          <ul>
+            <li><strong>It&rsquo;s last time&rsquo;s pattern, not a prediction.</strong> It shows what happened in Part&nbsp;1. Part&nbsp;2 can behave differently.</li>
+            <li><strong>Part&nbsp;2 runs longer.</strong> Part&nbsp;1 lasted about 3&frac12; days. Part&nbsp;2 runs about a week, so players may spread out differently.</li>
+            <li><strong>Things have changed.</strong> The Saturday announcement and the Part&nbsp;1 write-up may lead more people to answer early, or late.</li>
+            <li><strong>It doesn&rsquo;t use sign-ins here.</strong> The pace comes from the course&rsquo;s own Part&nbsp;1 records. Any number based on it is a reference point, not the answer. The final guess is your call.</li>
+          </ul>
+          <p class="fine">Source: the course&rsquo;s <a href="https://files.s-anand.net/pages/tds-2026-09-p2-participation-forecast/" target="_blank" rel="noopener">Part&nbsp;1 write-up and data</a> (first answer time of each of the 606 players).</p>
+        </aside>
       </section>
 
       <!-- ======== Activity chart ======== -->
