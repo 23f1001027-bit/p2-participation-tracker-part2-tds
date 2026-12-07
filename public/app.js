@@ -526,20 +526,25 @@ function fillChartText() {
     `<tr><td>${blockRange(b.t)}${b.ongoing ? ' (so far)' : ''}</td><td>${b[K].toLocaleString('en-IN')}</td></tr>`).join('');
 }
 
+// Show the bars, or a short note while the chosen series has nothing to show yet
+function renderChart() {
+  const bl = (chartData && chartData.blocks) || [];
+  const empty = !bl.some((b) => b[chartKey] > 0);
+  $('chart-empty').hidden = !empty;
+  for (const id of ['chart-wrap', 'chart-foot', 'chart-summary']) $(id).hidden = empty;
+  if (empty) { $('chart-tod').hidden = true; $('chart-rows').innerHTML = ''; return; }
+  fillChartText();
+  drawChart();
+}
+
 async function loadChart() {
   try {
     const data = await api('/api/history');
     if (!data.enabled) { $('chart-box').hidden = true; return; }
     $('chart-box').hidden = false;
-    const empty = !data.blocks || !data.blocks.length;
-    $('chart-empty').hidden = !empty;
-    for (const id of ['chart-wrap', 'chart-foot', 'chart-summary']) $(id).hidden = empty;
-    if (empty) { $('chart-tod').hidden = true; return; }
     const changed = !chartData || JSON.stringify(chartData.blocks) !== JSON.stringify(data.blocks);
     chartData = data;
-    if (!changed) return;
-    fillChartText();
-    drawChart();
+    if (changed) renderChart();
   } catch (e) { /* keep last chart */ }
 }
 setInterval(loadChart, 60000);
@@ -549,10 +554,8 @@ document.querySelectorAll('.series .seg').forEach((btn) => btn.addEventListener(
   document.querySelectorAll('.series .seg').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
   $('chart-col').textContent = SERIES[chartKey].col;
   $('chart-empty').textContent = chartKey === 'n' ? 'The first bar appears with the first sign-in. Check back soon.' : 'No visitors yet.';
-  if (!chartData) return;
   chartAnimate = true;
-  fillChartText();
-  drawChart();
+  renderChart();
 }));
 if (window.ResizeObserver) {
   let lastW = 0;
