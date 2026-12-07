@@ -209,7 +209,8 @@ function setLocked(on) {
     cpRendered = '';
     $('cp-body').innerHTML = cpBodyStart;
     lastCheckpoint = null;
-    renderPace();
+    pace = null;
+    $('pace-chart').innerHTML = '';
     $('forecast-box').hidden = true;
     chartData = null;
     $('chart').innerHTML = '';
@@ -217,6 +218,7 @@ function setLocked(on) {
     $('chart-summary').textContent = '';
   } else {
     loadChart();
+    loadPace();
   }
 }
 
@@ -804,11 +806,16 @@ function drawPace(hLeft, cpLeft) {
   }
 }
 
-fetch('/api/pace').then((r) => (r.ok ? r.json() : null)).then((d) => {
-  if (!validPace(d)) { $('pace-box').hidden = true; return; }
-  pace = d;
-  renderPace();
-}).catch(() => { $('pace-box').hidden = true; });
+// Only for signed-in, counted students (the server checks too); loaded once the count unlocks.
+function loadPace() {
+  if (pace) return;
+  fetch('/api/pace').then((r) => (r.ok ? r.json() : r.status === 403 ? 'locked' : null)).then((d) => {
+    if (d === 'locked') return;
+    if (!validPace(d)) { $('pace-box').hidden = true; return; }
+    pace = d;
+    renderPace();
+  }).catch(() => { $('pace-box').hidden = true; });
+}
 setInterval(renderPace, 60000);
 if (window.ResizeObserver) {
   let lastPW = 0;

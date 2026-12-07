@@ -332,7 +332,7 @@ app.use((req, res, next) => {
 let storeReady = false;
 app.use((req, res, next) => {
   if (storeReady) return next();
-  const needsDb = (req.path.startsWith('/api/') && req.path !== '/api/config' && req.path !== '/api/pace') || req.path.startsWith('/auth/');
+  const needsDb = (req.path.startsWith('/api/') && req.path !== '/api/config') || req.path.startsWith('/auth/');
   if (!needsDb) return next();
   res.set('Retry-After', '5');
   res.status(503).json({ error: 'The tracker is starting up. Try again in a few seconds.' });
@@ -425,10 +425,13 @@ app.post('/api/answered', requireAuth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.get('/api/pace', (req, res) => {
-  if (!PACE) return res.status(404).json({ error: 'Not available' });
-  res.set('Cache-Control', 'public, max-age=600');
-  res.json(PACE);
+app.get('/api/pace', async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    if (!(await canSeeCount(req))) return res.status(403).json(LOCKED);
+    if (!PACE) return res.status(404).json({ error: 'Not available' });
+    res.json(PACE);
+  } catch (e) { next(e); }
 });
 
 app.get('/api/history', async (req, res, next) => {
