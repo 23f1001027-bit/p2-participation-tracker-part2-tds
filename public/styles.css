@@ -638,3 +638,4 @@ body.is-locked #chart-box .lock-msg, body.is-locked.cp-passed #checkpoint-box .l
 .login-notes .fine { margin: 0; }
 .hero-text > .lock-why { margin: 0 0 24px; max-width: 34em; }
 .hero-text > .lock-why p { color: var(--muted); }
+body.is-locked #pace-box, body.is-locked .nav a[href="#pace-box"], body.is-locked a[href="#pace-box"] { display: none !important; }

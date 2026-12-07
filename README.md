@@ -12,7 +12,7 @@ Students answer in the Telegram bot, then sign in here with their `@ds.study.iit
 
 - **The count is only for people who are in it.** `/api/count` and `/api/history` answer only to a signed-in student who is counted; everyone else gets the sign-in prompt with a short explanation (in Part 1 many people used the count without signing in). Signing in counts you, as before; undoing or signing out hides the count again. Once tracking closes, everyone can see the final count.
 - **Copying is made harder.** Selecting, copying, dragging, the right-click menu (except on links) and printing are turned off. No website can block screenshots, and the page doesn't claim to.
-- **Part 1 pace panel.** Uses the course's published Part 1 data (when each of the 606 players first answered) to show, live, what share of Part 1's players had answered with the same time left as now, and, once `CHECKPOINT_COUNT` is set, what Part 1's pace would make of the official Saturday count. Students can't influence it: it uses no sign-ins or student input, the data ships with the code (`data/part1-pace.json`), is validated at startup and served from memory at `/api/pace`, and the page uses the server's clock, not the device's.
+- **Part 1 pace panel.** Uses the course's published Part 1 data (when each of the 606 players first answered) to show, live, what share of Part 1's players had answered with the same time left as now, and, once `CHECKPOINT_COUNT` is set, what Part 1's pace would make of the official Saturday count. Students can't influence it: it uses no sign-ins or student input, the data ships with the code (`data/part1-pace.json`), is validated at startup and served from memory at `/api/pace` (to counted students only, like the count), and the page uses the server's clock, not the device's.
 - **Saturday checkpoint card.** The course announces the real count at the end of Saturday 12 December. Once you set `CHECKPOINT_COUNT`, the card shows that number next to what this tracker had counted at the same moment, and the share of players it caught. It doesn't turn that into a single "estimate", so students still make their own guesses (copied guesses don't cancel out).
 - **Lessons from Part 1.** A band with the key numbers from the course's write-up (606 answered, 401 median guess, ~47% tracked, and so on).
 - **Official answer by setting.** Set `OFFICIAL_ANSWER` and a yellow box appears under the count, with no code change.
@@ -37,7 +37,7 @@ Students answer in the Telegram bot, then sign in here with their `@ds.study.iit
 | `GET /api/me` | optional | `{ loggedIn, answered }` |
 | `GET /api/count` | counted student (anyone after the deadline) | `{ count, lastSignIn, deadlinePassed, checkpoint, officialAnswer }` |
 | `POST /api/answered` | student | `{ answered: true/false }` |
-| `GET /api/pace` | none | Part 1 pace curve (read-only reference data) |
+| `GET /api/pace` | counted student (anyone after the deadline) | Part 1 pace curve (read-only reference data) |
 | `GET /api/history` | counted student (anyone after the deadline) | Sign-ins per block for the chart |
 
 ## Settings (Render → Environment)
