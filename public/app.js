@@ -212,6 +212,7 @@ function setLocked(on) {
     $('cp-body').innerHTML = cpBodyStart;
     lastCheckpoint = null;
     renderPace();
+    $('forecast-box').hidden = true;
     chartData = null;
     $('chart').innerHTML = '';
     $('chart-yaxis').innerHTML = '';
@@ -229,7 +230,7 @@ async function refreshCount() {
       if (e.status === 403) setLocked(true);
       return;
     }
-    const { count, lastUpdate, lastSignIn, now, deadlinePassed, checkpoint, officialAnswer } = r;
+    const { count, lastUpdate, lastSignIn, now, deadlinePassed, checkpoint, forecast, officialAnswer } = r;
     syncClock(now, sentAt);
     setLocked(false);
     animateCount(count);
@@ -239,6 +240,7 @@ async function refreshCount() {
     lastCheckpoint = checkpoint;
     renderPace();
     renderOfficial(officialAnswer);
+    renderForecast(forecast, officialAnswer);
   } catch (e) { /* keep last value */ }
 }
 
@@ -798,4 +800,41 @@ setInterval(renderPace, 60000);
 if (window.ResizeObserver) {
   let lastPW = 0;
   new ResizeObserver((e) => { const w = Math.round(e[0].contentRect.width); if (w !== lastPW) { lastPW = w; renderPace(); } }).observe($('pace-chart'));
+}
+
+
+// ---------- Forecast (computed on the server; shown only after the checkpoint count is set) ----------
+function renderForecast(f, officialAnswer) {
+  const box = $('forecast-box');
+  const ok = f && [f.low, f.high, f.center, f.nowcast, f.official, f.shareByNow].every((v) => typeof v === 'number' && Number.isFinite(v)) && f.low <= f.high;
+  if (!ok) { box.hidden = true; return; }
+  try {
+    const n = (x) => Math.round(x).toLocaleString('en-IN');
+    box.hidden = false;
+    $('fc-label').textContent = f.final ? 'Final forecast' : 'Forecast';
+    $('fc-live').hidden = !!f.final;
+    $('fc-low').textContent = n(f.low);
+    $('fc-high').textContent = n(f.high);
+    $('fc-sub').innerHTML = `${f.final ? 'was the likely range' : 'is the likely range'} for how many will have answered by Sun 13 Dec, 11:59:59 p.m. IST. Middle estimate: <strong>about ${n(f.center)}</strong>.`;
+    // Range bar
+    const lo = Math.min(f.official, f.low) * 0.9, hi = f.high * 1.08, pos = (v) => ((v - lo) / (hi - lo)) * 100;
+    $('fc-band').style.left = pos(f.low) + '%';
+    $('fc-band').style.width = (pos(f.high) - pos(f.low)) + '%';
+    $('fc-mid').style.left = pos(f.center) + '%';
+    // How it's worked out
+    const steps = [`The course&rsquo;s official count on Saturday: <b>${n(f.official)}</b>.`];
+    steps.push(f.usedSignIns
+      ? `Sign-ins here grew <b>&times;${f.growth.toFixed(2)}</b> since then (${n(f.trackerAtCp)} &rarr; ${n(f.trackerNow)})${f.growthCapped ? ', capped at &times;3' : ''}, so roughly <b>${n(f.nowcast)}</b> have answered ${f.final ? 'by the deadline' : 'by now'}.`
+      : 'Too few people had signed in here by Saturday to measure growth, so this starts from the Saturday number.');
+    steps.push(f.final || f.hoursLeft <= 0
+      ? `Tracking has closed, so nothing is left to project: ${n(f.nowcast)} is the estimate.`
+      : `In Part&nbsp;1, <b>${Math.round(f.shareByNow * 100)}%</b> of players had answered with ${fmtLeft(f.hoursLeft)} left. ${n(f.nowcast)} &divide; ${f.shareByNow.toFixed(2)} &asymp; <b>${n(f.center)}</b>.`);
+    $('fc-steps').innerHTML = steps.map((x) => `<li>${x}</li>`).join('');
+    const ans = Number(officialAnswer);
+    $('fc-result').hidden = !(Number.isInteger(ans) && ans > 0);
+    if (!$('fc-result').hidden) {
+      const inRange = ans >= f.low && ans <= f.high;
+      $('fc-result').innerHTML = `Official answer: <strong>${n(ans)}</strong>. The ${f.final ? 'final ' : ''}forecast range was ${n(f.low)}&ndash;${n(f.high)}${inRange ? ', so the answer landed inside it' : ', so the answer landed outside it'}.`;
+    }
+  } catch (e) { box.hidden = true; }
 }

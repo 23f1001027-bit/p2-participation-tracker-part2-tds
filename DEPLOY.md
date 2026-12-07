@@ -111,7 +111,7 @@ Set these in the web service's **Environment** tab. Saving restarts the site, wh
 
 | When | Set | What the site does |
 |---|---|---|
-| After the course announces the Saturday count | `CHECKPOINT_COUNT` = that number | The checkpoint card shows the official number, what this tracker had counted at that moment, and the share it caught. The **Part 1 pace** panel also shows what Part 1's pace would make of it |
+| After the course announces the Saturday count | `CHECKPOINT_COUNT` = that number | The checkpoint card shows the official number, what this tracker had counted at that moment, and the share it caught. The **Part 1 pace** panel also shows what Part 1's pace would make of it, and the **Forecast** card appears (likely range for the final count, updated every minute). If it ever needs to go, set `FORECAST_ENABLED` = `false` |
 | After the final answer is released | `OFFICIAL_ANSWER` = that number | A yellow "Official answer" box appears under the count |
 
 ## Notes
