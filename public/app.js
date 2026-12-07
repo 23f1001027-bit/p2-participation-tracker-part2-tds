@@ -118,10 +118,21 @@ function animateCount(to) {
 }
 
 // Date and time (IST) of the most recent sign-in still counted
-const fmtStamp = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
-function stampText(iso, stopped) {
-  if (!iso) return stopped ? '' : 'No sign-ins yet. Be the first!';
-  return (stopped ? 'The final sign in was ' : 'Latest sign-in: ') + fmtStamp.format(new Date(iso)) + ' IST';
+const fmtStampDate = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+const fmtStampTime = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+// While live: "Last change X ago" (any sign-in or undo). After the deadline: the final sign-in's date and time.
+function stampText(lastUpdate, lastSignIn, stopped) {
+  if (stopped) {
+    if (!lastSignIn) return '';
+    const d = new Date(lastSignIn);
+    return `The final sign in was on ${fmtStampDate.format(d)}, ${fmtStampTime.format(d)} IST`;
+  }
+  if (!lastUpdate) return 'No one yet. Be the first.';
+  const sec = Math.max(0, Math.round((nowMs() - new Date(lastUpdate).getTime()) / 1000));
+  if (sec < 60) return 'Last change just now';
+  if (sec < 3600) return `Last change ${Math.round(sec / 60)} min ago`;
+  if (sec < 86400) return `Last change ${Math.round(sec / 3600)} h ago`;
+  return `Last change ${Math.round(sec / 86400)} d ago`;
 }
 
 // ---------- The Saturday checkpoint ----------
@@ -160,11 +171,11 @@ function renderOfficial(answer) {
 async function refreshCount() {
   try {
     const sentAt = Date.now();
-    const { count, lastSignIn, now, deadlinePassed, checkpoint, officialAnswer } = await api('/api/count');
+    const { count, lastUpdate, lastSignIn, now, deadlinePassed, checkpoint, officialAnswer } = await api('/api/count');
     syncClock(now, sentAt);
     animateCount(count);
     const stopped = deadlinePassed || trackingStopped();
-    $('updated').textContent = stampText(lastSignIn, stopped);
+    $('updated').textContent = stampText(lastUpdate, lastSignIn, stopped);
     renderCheckpoint(checkpoint, count, stopped);
     lastCheckpoint = checkpoint;
     renderPace();
