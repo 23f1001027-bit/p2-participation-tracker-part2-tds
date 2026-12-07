@@ -28,7 +28,7 @@
     </a>
     <nav class="nav" aria-label="Sections">
       <a href="#count-sec">Count</a>
-      <a href="#you">Sign in</a>
+      <a href="#count-sec">Sign in</a>
       <a href="#checkpoint-box">Checkpoint</a>
       <a href="#pace-box">Pace</a>
       <a href="#chart-box">Activity</a>
@@ -59,16 +59,21 @@
         <div class="lock-hero" id="lock-hero" hidden>
           <p class="lock-big"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span id="lock-title">Sign in to see the count</span></p>
           <p class="lock-sub" id="lock-sub">The count is only for students who are in it. Sign in with your DS account once you&rsquo;ve answered, and you&rsquo;ll see it for as long as you stay signed in.</p>
-          <details class="lock-why" open>
-            <summary>Why is it hidden?</summary>
-            <p>In Part&nbsp;1, many people checked the count to make their guess but never signed in, so it only showed a little over half of the players. Showing it only to people who are counted should make it closer to the real number.</p>
-            <p>Signing out hides it again. Copying is turned off for the same reason, so please don&rsquo;t pass the number on. Everyone can see the final count once the question closes.</p>
-          </details>
         </div>
         <div class="hero-cta">
-          <a class="pill pill-yellow cta-signin" href="#you"><span id="cta-text">Answered? Get counted</span> <span aria-hidden="true">↓</span></a>
+          <div id="view-login" class="gsi-wrap" hidden><div id="gsi-button" class="gsi"></div></div>
           <a class="pill pill-line" href="https://t.me/tdsiitmbot" target="_blank" rel="noopener">Answer in the bot <span aria-hidden="true">→</span></a>
         </div>
+        <div class="login-notes" id="login-notes" hidden>
+          <p class="error" id="login-error" role="alert" hidden></p>
+          <p class="bubble" role="note"><strong>Hold up!</strong> Signing in counts you, so only sign in if you&rsquo;ve <em>already</em> answered the question in the <a href="https://t.me/tdsiitmbot" target="_blank" rel="noopener">Telegram bot</a>.</p>
+          <p class="fine">Only <strong id="domain-label">@ds.study.iitm.ac.in</strong> accounts. Emails are never stored, just a one-way code, so nobody counts twice. Signing in for Part&nbsp;1 doesn&rsquo;t count here.</p>
+        </div>
+        <details class="lock-why" id="lock-why" open hidden>
+          <summary>Why is it hidden?</summary>
+          <p>In Part&nbsp;1, many people checked the count to make their guess but never signed in, so it only showed a little over half of the players. Showing it only to people who are counted should make it closer to the real number.</p>
+          <p>Signing out hides it again. Copying is turned off for the same reason, so please don&rsquo;t pass the number on. Everyone can see the final count once the question closes.</p>
+        </details>
         <ul class="hero-dates">
           <li><span>Checkpoint</span>Sat 12 Dec</li>
           <li><span>Closes</span>Sun 13 Dec, 11:59:59 p.m. IST</li>
@@ -198,19 +203,6 @@
         <h2 class="title">Sign-ins are <em>closed.</em></h2>
         <p><strong>The number above is not the official count.</strong> It only shows students who chose to sign in here, so the real total could be higher or lower. For the actual answer, check the <strong>official TDS course channels</strong> (Discourse and course announcements) once the results are out.</p>
         <p>The question in the bot has closed too. Thanks to everyone who took part!</p>
-      </section>
-
-      <!-- Signed out -->
-      <section class="sec signin" id="view-login" hidden>
-        <p class="label">Add yourself</p>
-        <h2 class="title">Answered? <em>Get counted.</em></h2>
-        <p class="signin-text">Sign in with your <strong id="domain-label">@ds.study.iitm.ac.in</strong> account to be added to the count. Then you can see the count too.</p>
-        <div class="signin-row">
-          <div id="gsi-button" class="gsi"></div>
-          <p class="bubble" role="note"><strong>Hold up!</strong> Only sign in if you&rsquo;ve <em>already</em> answered the question in the <a href="https://t.me/tdsiitmbot" target="_blank" rel="noopener">Telegram bot</a>.</p>
-        </div>
-        <p class="error" id="login-error" role="alert" hidden></p>
-        <p class="fine">Student accounts only. Emails are never stored, just a one-way code, so nobody counts twice. This is a new count: signing in for Part&nbsp;1 doesn&rsquo;t count here.</p>
       </section>
 
       <!-- Signed in -->
