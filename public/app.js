@@ -65,6 +65,7 @@ async function onCredential(response) {
     await api('/auth/google', { method: 'POST', body: JSON.stringify({ credential: response.credential }) });
     await loadMe();
     refreshCount();
+    setTimeout(loadChart, 800);
     showDoggo();
   } catch (e) {
     if (e.status === 403 && /stopped/i.test(e.message)) return loadMe(true);
@@ -198,6 +199,7 @@ $('toggle').addEventListener('click', async () => {
     me.answered = r.answered;
     animateCount(r.count);
     refreshCount();
+    setTimeout(loadChart, 800);
   } catch (e) {
     showError($('app-error'), e.message);
     if (e.status === 401) return loadMe();
@@ -247,6 +249,7 @@ async function boot() {
   config = await api('/api/config');
   $('domain-label').textContent = '@' + config.domain;
   await countView();
+  loadChart();
   await Promise.all([loadMe(), refreshCount()]);
 }
 
@@ -304,6 +307,13 @@ const fmtFull = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'shor
 const IST_OFFSET = 330 * 60000;
 const DAY = 86400000;
 let chartData = null;
+// Which series the chart shows: 'n' = sign-ins, 'v' = new unique visitors
+let chartKey = 'n';
+let chartAnimate = true; // bars grow in on first draw and when the series changes
+const SERIES = {
+  n: { one: 'sign-in', many: 'sign-ins', col: 'Sign-ins', what: 'students signed in' },
+  v: { one: 'new visitor', many: 'new visitors', col: 'New visitors', what: 'new unique visitors opened the page' },
+};
 
 function niceMax(v) {
   if (v <= 4) return 4;
@@ -331,7 +341,7 @@ function blockRange(t) {
   const step = chartData.bucketMinutes * 60000;
   return `${fmtDay.format(t).replace(/,/g, '')}, ${hourLabel(t)} – ${hourLabel(t + step)}`;
 }
-function signIns(n) { return n.toLocaleString('en-IN') + (n === 1 ? ' sign-in' : ' sign-ins'); }
+function signIns(n) { const u = SERIES[chartKey]; return n.toLocaleString('en-IN') + ' ' + (n === 1 ? u.one : u.many); }
 
 // Time-of-day groups (IST) for the "when do people have time" breakdown
 const TOD = [
@@ -354,7 +364,10 @@ function drawChart() {
   const host = $('chart');
   const bl = chartData && chartData.blocks;
   if (!bl || !bl.length) return;
+  const K = chartKey;
   host.innerHTML = '';
+  host.classList.toggle('chart-grow', chartAnimate);
+  chartAnimate = false;
   const m = { top: 24, right: 8, bottom: 30, left: 36 };
   // Every bar carries its number, so keep bars at least MIN_BAND wide; on a narrow
   // screen the chart scrolls sideways instead of squashing the labels.
@@ -365,7 +378,7 @@ function drawChart() {
   const H = viewW < 520 ? 230 : 290;
   const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
   const step = chartData.bucketMinutes * 60000;
-  const peak = Math.max(...bl.map((b) => b.n));
+  const peak = Math.max(...bl.map((b) => b[K]));
   const yMax = niceMax(Math.max(peak, 1));
   const ySteps = [4, 5, 3, 2].find((k) => yMax % k === 0) || 4;
   const band = iw / bl.length;
@@ -373,10 +386,10 @@ function drawChart() {
   const bw = Math.max(1, band - gap);
   const bx = (i) => m.left + i * band + gap / 2;
   const y = (n) => m.top + ih - (n / yMax) * ih;
-  const busiest = peak > 0 ? bl.findIndex((b) => b.n === peak) : -1;
+  const busiest = peak > 0 ? bl.findIndex((b) => b[K] === peak) : -1;
 
   const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', style: scrolls ? `width:${W}px;max-width:none` : '',
-    'aria-label': `Bar chart of sign-ins per ${chartData.bucketMinutes / 60}-hour block, from ${fmtFull.format(bl[0].t)}.` +
+    'aria-label': `Bar chart of ${SERIES[K].many} per ${chartData.bucketMinutes / 60}-hour block, from ${fmtFull.format(bl[0].t)}.` +
       (busiest >= 0 ? ` The busiest block was ${blockRange(bl[busiest].t)} with ${signIns(peak)}.` : '') }, host);
   const defs = svgEl('defs', {}, svg);
   const pat = svgEl('pattern', { id: 'c-hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
@@ -413,12 +426,12 @@ function drawChart() {
   // The ongoing block gets stripes on top: it is still filling up.
   bl.forEach((b, i) => {
     const cx = bx(i) + bw / 2;
-    const lab = svgEl('text', { x: cx, class: 'c-val' + (i === busiest ? ' c-val-top' : '') + (b.n ? '' : ' c-val-zero'), 'text-anchor': 'middle' }, svg);
-    lab.textContent = b.n.toLocaleString('en-IN');
-    if (!b.n) { lab.setAttribute('y', m.top + ih - 5); return; }
-    const top = y(b.n);
+    const lab = svgEl('text', { x: cx, class: 'c-val' + (i === busiest ? ' c-val-top' : '') + (b[K] ? '' : ' c-val-zero'), 'text-anchor': 'middle' }, svg);
+    lab.textContent = b[K].toLocaleString('en-IN');
+    if (!b[K]) { lab.setAttribute('y', m.top + ih - 5); return; }
+    const top = y(b[K]);
     const d = roundedTop(bx(i), top, bw, m.top + ih - top, bw >= 8 ? 4 : bw / 3);
-    svgEl('path', { d, class: `c-bar heat-${heatLevel(b.n, peak)}` }, svg);
+    svgEl('path', { d, class: `c-bar heat-${heatLevel(b[K], peak)}` }, svg);
     if (b.ongoing) svgEl('path', { d, class: 'c-bar-now' }, svg);
     lab.setAttribute('y', top - 6);
     svg.appendChild(lab); // keep labels above the bars
@@ -437,12 +450,12 @@ function drawChart() {
     idx = Math.max(0, Math.min(bl.length - 1, i));
     const b = bl[idx];
     hl.setAttribute('x', m.left + idx * band); hl.setAttribute('visibility', 'visible');
-    tip.innerHTML = `<strong>${signIns(b.n)}${b.ongoing ? ' so far' : ''}</strong><span>${blockRange(b.t)}</span>`;
+    tip.innerHTML = `<strong>${signIns(b[K])}${b.ongoing ? ' so far' : ''}</strong><span>${blockRange(b.t)}</span>`;
     tip.hidden = false;
     const tw = tip.offsetWidth;
     const px = bx(idx) + bw / 2;
     tip.style.left = Math.min(Math.max(px - tw / 2, 0), W - tw) + 'px';
-    tip.style.top = Math.max(y(b.n) - 64, 0) + 'px';
+    tip.style.top = Math.max(y(b[K]) - 64, 0) + 'px';
   }
   function hide() { hl.setAttribute('visibility', 'hidden'); tip.hidden = true; }
   function nearest(evt) {
@@ -480,23 +493,24 @@ function drawChart() {
 
 function fillChartText() {
   const bl = chartData.blocks;
-  const total = bl.reduce((a, b) => a + b.n, 0);
-  const peak = Math.max(...bl.map((b) => b.n));
+  const K = chartKey;
+  const total = bl.reduce((a, b) => a + b[K], 0);
+  const peak = Math.max(...bl.map((b) => b[K]));
   const hours = chartData.bucketMinutes / 60;
   const blockWord = Number.isInteger(hours) ? `${hours}-hour block` : `${chartData.bucketMinutes}-minute block`;
-  const parts = [`Each bar shows how many students signed in during one ${blockWord} (IST).`];
-  if (bl.some((b) => b.ongoing && b.n > 0)) parts[0] += ' The striped bar is the block happening now.';
+  const parts = [`Each bar shows how many ${SERIES[K].what} during one ${blockWord} (IST).`];
+  if (bl.some((b) => b.ongoing && b[K] > 0)) parts[0] += ' The striped bar is the block happening now.';
   if (peak > 0) {
-    const b = bl.find((x) => x.n === peak);
+    const b = bl.find((x) => x[K] === peak);
     parts.push(`Busiest so far: ${blockRange(b.t)}, with ${signIns(peak)}.`);
   }
   // Time-of-day breakdown: only when blocks fit inside the 6-hour parts of the day
   const tod = $('chart-tod');
   if (total > 0 && 360 % chartData.bucketMinutes === 0) {
     const sums = [0, 0, 0, 0];
-    bl.forEach((b) => { sums[todIndex(b.t)] += b.n; });
+    bl.forEach((b) => { sums[todIndex(b.t)] += b[K]; });
     const top = sums.indexOf(Math.max(...sums));
-    parts.push(`Across all days, most people sign in during the ${TOD[top].name.toLowerCase()} (${TOD[top].range}).`);
+    parts.push(`Across all days, most of them came during the ${TOD[top].name.toLowerCase()} (${TOD[top].range}).`);
     tod.innerHTML = TOD.map((g, i) => {
       const pct = Math.round((sums[i] / total) * 100);
       return `<li class="${i === top ? 'top' : ''}"><span class="tod-name">${g.name}</span><span class="tod-range">${g.range}</span>` +
@@ -509,21 +523,37 @@ function fillChartText() {
   }
   $('chart-summary').textContent = parts.join(' ');
   $('chart-rows').innerHTML = bl.slice().reverse().map((b) =>
-    `<tr><td>${blockRange(b.t)}${b.ongoing ? ' (so far)' : ''}</td><td>${b.n.toLocaleString('en-IN')}</td></tr>`).join('');
+    `<tr><td>${blockRange(b.t)}${b.ongoing ? ' (so far)' : ''}</td><td>${b[K].toLocaleString('en-IN')}</td></tr>`).join('');
 }
 
 async function loadChart() {
   try {
     const data = await api('/api/history');
-    if (!data.enabled || !data.blocks || !data.blocks.length) { $('chart-box').hidden = true; return; }
-    chartData = data;
+    if (!data.enabled) { $('chart-box').hidden = true; return; }
     $('chart-box').hidden = false;
+    const empty = !data.blocks || !data.blocks.length;
+    $('chart-empty').hidden = !empty;
+    for (const id of ['chart-wrap', 'chart-foot', 'chart-summary']) $(id).hidden = empty;
+    if (empty) { $('chart-tod').hidden = true; return; }
+    const changed = !chartData || JSON.stringify(chartData.blocks) !== JSON.stringify(data.blocks);
+    chartData = data;
+    if (!changed) return;
     fillChartText();
     drawChart();
   } catch (e) { /* keep last chart */ }
 }
-loadChart();
-setInterval(loadChart, 120000);
+setInterval(loadChart, 60000);
+document.querySelectorAll('.series .seg').forEach((btn) => btn.addEventListener('click', () => {
+  if (btn.dataset.series === chartKey) return;
+  chartKey = btn.dataset.series;
+  document.querySelectorAll('.series .seg').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  $('chart-col').textContent = SERIES[chartKey].col;
+  $('chart-empty').textContent = chartKey === 'n' ? 'The first bar appears with the first sign-in. Check back soon.' : 'No visitors yet.';
+  if (!chartData) return;
+  chartAnimate = true;
+  fillChartText();
+  drawChart();
+}));
 if (window.ResizeObserver) {
   let lastW = 0;
   new ResizeObserver((entries) => {

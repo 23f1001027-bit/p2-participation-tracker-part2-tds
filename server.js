@@ -100,6 +100,10 @@ function createStore() {
                                            (SELECT COUNT(*)::int FROM p2b_views) AS views`);
         return { count: r.rows[0].n, lastUpdate: r.rows[0].last, lastSignIn: r.rows[0].last_sign_in, views: r.rows[0].views };
       },
+      async viewTimes() {
+        const r = await pool.query('SELECT first_seen FROM p2b_views ORDER BY first_seen');
+        return r.rows.map((x) => new Date(x.first_seen).getTime());
+      },
       async addView(id) {
         const r = await pool.query('INSERT INTO p2b_views (id) VALUES ($1) ON CONFLICT DO NOTHING', [id]);
         return r.rowCount > 0;
@@ -138,6 +142,7 @@ function createStore() {
     async history() { return data.history.map(([t, n]) => ({ t, n })); },
     _log() { data.history.push([Date.now(), Object.keys(data.ids).length]); },
     async stats() { return { count: Object.keys(data.ids).length, lastUpdate: data.lastChange, lastSignIn: Object.values(data.ids).sort().pop() || null, views: Object.keys(data.views).length }; },
+    async viewTimes() { return Object.values(data.views).map((t) => new Date(t).getTime()).sort((a, b) => a - b); },
     async addView(id) { if (data.views[id]) return false; data.views[id] = new Date().toISOString(); this._save(); return true; },
     _save() { fs.writeFileSync(file, JSON.stringify(data)); },
   };
@@ -154,7 +159,7 @@ async function cachedStats() {
   countCache = { at: Date.now(), value };
   return value;
 }
-function clearCountCache() { countCache = null; }
+function clearCountCache() { countCache = null; historyCache = null; }
 
 // ---------- Count-over-time chart ----------
 // Only the site owner controls the chart, through environment variables on Render:
@@ -168,26 +173,32 @@ const CHART = {
   start: process.env.CHART_START ? new Date(process.env.CHART_START).getTime() : null,
   end: process.env.CHART_END ? new Date(process.env.CHART_END).getTime() : null,
 };
-const HISTORY_CACHE_MS = 30000;
+const HISTORY_CACHE_MS = 15000;
 let historyCache = null;
 async function chartSeries() {
   if (historyCache && Date.now() - historyCache.at < HISTORY_CACHE_MS) return historyCache.value;
   // Sign-ins per block. count_history holds the total after every change, so each
   // step up is one sign-in (undos are steps down and are not counted as activity).
   const rows = await store.history();
+  const views = await store.viewTimes(); // first-visit times (ms), oldest first
   const deadline = new Date(DEADLINE).getTime();
   const now = Date.now();
   const end = Math.min(CHART.end || now, now, deadline);
   // Align blocks to India time (00:00, 06:00, 12:00, 18:00 IST for 6-hour blocks).
   const IST_OFFSET = 330 * 60000;
   let step = CHART.bucketMin * 60000;
-  let start = CHART.start || (rows.length ? rows[0].t : end);
+  const first = Math.min(rows.length ? rows[0].t : Infinity, views.length ? views[0] : Infinity);
+  let start = CHART.start || (Number.isFinite(first) ? first : end);
   const MAX_BLOCKS = 400;
   if ((end - start) / step > MAX_BLOCKS) step = Math.ceil((end - start) / MAX_BLOCKS / step) * step;
   start = Math.floor((start + IST_OFFSET) / step) * step - IST_OFFSET;
   const blocks = [];
-  if (rows.length && start < end) {
-    for (let t = start; t < end; t += step) blocks.push({ t, n: 0, ongoing: end === now && t + step > now });
+  if ((rows.length || views.length) && start < end) {
+    for (let t = start; t < end; t += step) blocks.push({ t, n: 0, v: 0, ongoing: end === now && t + step > now });
+    for (const t of views) {
+      if (t < start || t > end) continue;
+      blocks[Math.min(blocks.length - 1, Math.floor((t - start) / step))].v += 1;
+    }
     let prev = 0;
     for (const r of rows) {
       const up = r.n - prev;

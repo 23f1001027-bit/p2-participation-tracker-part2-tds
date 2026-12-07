@@ -7,22 +7,26 @@
   <script src="/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display+SC:wght@700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="/"><span class="brand-seal" aria-hidden="true">II</span><span class="brand-text">Participation Guess <em>Part&nbsp;2</em> Tracker</span></a></header>
-  <main>
-    <div class="box">
-      <div class="box-head"><span>Privacy &amp; terms</span></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 100 100"><polygon points="50.0,0.0 55.7,28.7 75.0,6.7 65.6,34.4 93.3,25.0 71.3,44.3 100.0,50.0 71.3,55.7 93.3,75.0 65.6,65.6 75.0,93.3 55.7,71.3 50.0,100.0 44.3,71.3 25.0,93.3 34.4,65.6 6.7,75.0 28.7,55.7 0.0,50.0 28.7,44.3 6.7,25.0 34.4,34.4 25.0,6.7 44.3,28.7"/></symbol></svg>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-name">Participation Guess</span><svg class="brand-star" aria-hidden="true"><use href="#star"/></svg><span class="brand-tag">Part&nbsp;2 Tracker</span></a>
+  </header>
+  <main class="wrap privacy">
+    <section class="sec">
+      <p class="label">Privacy &amp; terms</p>
+      <h1 class="title">What this site <em>keeps.</em></h1>
       <p><strong>What we check.</strong> When you sign in, Google tells us your email address. We use it once to check that it ends in <code>@ds.study.iitm.ac.in</code> and then discard it. Google may also send your name and profile picture as part of every sign-in; the server ignores them.</p>
       <p><strong>What we store.</strong> Only an anonymous one-way code made from your email, so you can't be counted twice, and the time you were counted. We do not store your email, name or picture. Your browser keeps a sign-in cookie containing just that code and an expiry date.</p>
       <p><strong>Counting visits.</strong> When the page opens, your browser gets a cookie holding a random ID that says nothing about you. The server stores a one-way code made from that ID and the time, so the same browser is counted once. We do not store your IP address and use no analytics or tracking services. Everyone sees only the total number of unique visitors.</p>
-      <p><strong>What we show.</strong> Everyone sees the total count and how many sign-ins happened in each 6-hour block. Nobody, including the site owner, can see who is counted.</p>
-      <p><strong>Deleting your data.</strong> Click "Undo" while signed in to remove your record. All data is deleted after the course deadline. Part&nbsp;2 is a separate count: nothing from the Part&nbsp;I tracker is reused.</p>
+      <p><strong>What we show.</strong> Everyone sees the total count and how many sign-ins and new visitors there were in each 6-hour block. Nobody, including the site owner, can see who is counted.</p>
+      <p><strong>Deleting your data.</strong> Click "Undo" while signed in to remove your record. All data is deleted after the course deadline. Part&nbsp;2 is a separate count: nothing from the Part&nbsp;1 tracker is reused.</p>
       <p><strong>Terms.</strong> This is an unofficial student tool, not affiliated with IIT Madras or TDS staff. It is provided as is, and counts are self-reported.</p>
-    </div>
+      <p><a href="/">&larr; Back to the tracker</a></p>
+    </section>
   </main>
-  <footer><a href="/">← Back to tracker</a></footer>
 </body>
 </html>

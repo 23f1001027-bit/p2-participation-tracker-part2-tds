@@ -15,7 +15,8 @@ Students answer in the Telegram bot, then sign in here with their `@ds.study.iit
 - **Lessons from Part I.** A "Kind reminder" box and a row of medallions with the numbers from the course's write-up (606 answered, 401 median guess, ~47% tracked, and so on).
 - **Official answer by setting.** Set `OFFICIAL_ANSWER` and a yellow box appears under the count, with no code change.
 - **Tracking runs until the question closes**, 11:59:59 p.m. IST on Sunday 13 December.
-- **New look:** a vintage naturalist gazette. Carlos the site doggo is back.
+- **New look:** a bold, minimal poster style (cream, ink, sun yellow and poster red). Carlos the site doggo is back in the hero, and you can pat him.
+- **Live activity chart** with a Sign-ins / Visitors switch. It refreshes every minute.
 - **Its own database** in its own Render workspace. Part 1 is untouched.
 
 ## How it works
@@ -36,7 +37,7 @@ Students answer in the Telegram bot, then sign in here with their `@ds.study.iit
 | `GET /api/count` | none | `{ count, views, lastSignIn, deadlinePassed, checkpoint, officialAnswer }` |
 | `POST /api/answered` | student | `{ answered: true/false }` |
 | `POST /api/view` | none | Count this browser once as a unique visitor |
-| `GET /api/history` | none | Sign-ins per block for the chart |
+| `GET /api/history` | none | Sign-ins (`n`) and new visitors (`v`) per block for the chart |
 
 ## Settings (Render → Environment)
 
